@@ -1,0 +1,72 @@
+<!-- ======================== ch5 系统提示词 ======================== -->
+<section class="chapter" id="ch5" style="--acc:#1d4ed8">
+  <header class="ch-head">
+    <div class="ch-no">CHAPTER 05 · 精读 07 系统提示词全文批注 + 07b · toy harness §3 + build_system_prompt</div>
+    <h2>系统提示词：出厂设置</h2>
+    <div class="ch-map">关键词：1150 行 = 正文 + 工具定义 ｜ 闭嘴艺术 ｜ 反谄媚条款 ｜ 脚手架规律 ｜ 工具描述即提示词</div>
+  </header>
+
+  <div class="box readbox">
+    <h3>⏱ 3 分钟精读摘要</h3>
+    <p>系统提示词不是「一段话」，是<b>全部静态上下文</b>：CC 2.0 泄露版共 1150 行 = 正文约 200 行 + 15 个工具定义 950 行。正文里教「怎么做对事」的不到 1/3，其余全是<b>约束</b>和<b>环境注入</b>——印证 00 篇世界观 2：harness 是护栏堆，提示词就是护栏堆的门面。</p>
+    <ul>
+      <li><b>结构</b>：身份句（从「一个 CLI 产品」进化成「Agent SDK 的一个实例」）/ 安全红线写两遍（重复注入抗遗忘）/ 闭嘴艺术（「4 行以内」这种带数字的规则 + few-shot）/ 反谄媚条款（技术正确性优先于认同用户）/ TodoWrite 用 "VERY frequently"+"unacceptable" 逼成纪律 / &lt;env&gt; 动态注入并标注新鲜度。</li>
+      <li><b>工具定义 = 事故史</b>：每条 NEVER 背后是一次真实翻车；「NEVER update the git config」单独成条，因为它的影响<b>活过本次会话</b>（持久性副作用）。</li>
+      <li><b>脚手架规律</b>：v2.0 删掉了 v1.0 的「代码规范」「收尾跑 lint」条款——不是不重要了，是模型变强后这些行为被训练内化。<b>提示词是模型能力不足的脚手架，模型升级后要主动拆。</b></li>
+    </ul>
+    <div class="steal">💼 <b>你能偷走什么</b>：十条可抄规则里最值钱的三条——①规则带数字（“4 行以内”，不写「请简洁」）；②few-shot 示例覆盖最易跑偏的场景；③每条禁令必须说得出对应事故，说不出就删。</div>
+  </div>
+
+  <div class="box diagbox">
+    <h3>📜 机制示意图：CC 2.0 系统提示词解剖（1150 行）</h3>
+    <div class="anat">
+      <div>身份句：You are a Claude agent, built on Anthropic's Claude Agent SDK<span class="r">~2 行</span></div>
+      <div class="red">安全红线 ×2（正文开头 + &lt;env&gt; 后再注入一次）<span class="r">抗遗忘</span></div>
+      <div class="tone">Tone and style：4 行以内 / 无 preamble / few-shot「2+2→4」<span class="r">篇幅最大</span></div>
+      <div>Professional objectivity：反谄媚（OpenCode 逐字照抄的一段）</div>
+      <div>Task Management：TodoWrite 纪律 + 上百行完整示例</div>
+      <div>Tool usage policy：用 Read 而不是 cat；独立信息并行调用 MUST batch</div>
+      <div>&lt;env&gt; 动态注入：cwd / 平台 / 日期（标注「会话期间不更新」的新鲜度）<span class="r">↕ 动态</span></div>
+      <div class="tools">15 个工具的 description + JSON Schema<span class="r">≈950 行</span></div>
+    </div>
+    <p class="note-sm">本课的 <span class="mono">build_system_prompt()</span> 是它的微缩版：人设 + 环境 + 行为纪律三段，一个不缺。</p>
+    <h3 class="mt-xl">🧬 同源对照卡：OpenCode 直接「借」了多少（借鉴 x1xhlol 提示词仓库 + 07 篇核对）</h3>
+    <table class="same">
+      <tr><th>CC 2.0 泄露原文（节选）</th><th>OpenCode anthropic.txt</th></tr>
+      <tr><td>"Prioritize technical accuracy and truthfulness over validating the user's beliefs..."（Professional objectivity 整段）</td><td class="same-yes">逐字相同</td></tr>
+      <tr><td>Task Management 的两个上百行 TodoWrite 完整示例</td><td class="same-yes">逐字相同</td></tr>
+      <tr><td>&lt;system-reminder&gt;"may or may not be relevant" 免责声明措辞</td><td class="same-yes">逐字相同</td></tr>
+      <tr><td>"NEVER commit changes unless the user explicitly asks you to."</td><td class="same-yes">相同</td></tr>
+      <tr><td>"file_path:line_number" 代码引用规范</td><td class="same-yes">相同</td></tr>
+    </table>
+    <p class="note-sm">开源 Agent 直接「借」闭源标杆的泄露提示词，是最诚实的行业投票：这些措辞被验证有效。也说明<b>提示词的护城河很浅</b>——真正的护城河在工具系统和上下文管理（那 950 行工具定义 + 打包代码里）。</p>
+  </div>
+
+  <div class="box labbox">
+    <h3>🧪 动手玩</h3>
+    <p class="lab-hint">按钮 ① 导出这台玩具 harness <b>真正发给模型的系统提示词</b>（人设/环境/纪律三段），对照左边的解剖图找对应物。按钮 ② 是「工具描述体检表」：4 个工具的描述原文 + 07b 篇的 7 条公式逐条对照。按钮 ③ 跑一遍巡检——注意事件流里模型的行为怎么体现提示词里的三条纪律（专用工具优先 / 覆盖前先读 / 报错先自纠）。</p>
+    <div class="btnrow">
+      <button class="btn-aux" data-action="prompt" disabled>查看实时系统提示词</button>
+      <button class="btn-aux" data-action="toolsheet" disabled>工具描述体检表（对照 07b 七条公式）</button>
+      <button class="btn-script" data-scenario="full" disabled>跑一遍：看纪律生效<small>full · 对照事件流</small></button>
+    </div>
+    <div id="prompt-out"></div>
+    <div class="degrade-note">
+      <b>⚠️ Python 内核未加载。</b>系统提示词可以直接读源码：<span class="mono">course/assets/harness_web.py</span> 里的 <code>build_system_prompt()</code> 与 <code>TOOLS</code> 字典。
+    </div>
+  </div>
+
+  <div class="box quizbox">
+    <h3>🤔 思考题（精读 07 篇）</h3>
+    <details><summary>为什么 CC 把工具定义（950 行）也归入「系统提示词」？这对你理解「提示词 = 全部静态上下文」有什么启发？</summary>
+      <div class="answer">对模型而言，静态上下文是一个<b>整体</b>：正文、工具 schema、工具描述一起决定行为，没有谁更「官方」。工具描述就是提示词工程——一个精确的负面示例胜过十句「请小心」，07b 篇的 7 条公式全部适用于正文写作。启发有二：①写提示词别只盯正文，工具描述、错误文案、deny 理由都是提示词的一部分，要一起经营；②反过来，正文里凡是能下沉到工具描述/协议校验里的规则，就该下沉——规则要写在它被需要的地方。</div>
+    </details>
+  </div>
+
+  <div class="box scriptbox">
+    <h3>🎙 口播脚本草稿 <span class="cnt">264 字</span></h3>
+    <p class="vo">最后一章拆出厂设置。Claude Code 的系统提示词泄露版一千一百多行，正文只占一小半，剩下九百五十行全是工具定义——所以提示词工程不只是写正文，工具描述就是提示词。正文的结构很说明问题：教它怎么做事的不到三分之一，其余全是约束和环境注入。我提炼三条可以直接抄的规则：第一，规则要带数字，四行以内，而不是请简洁；第二，反谄媚条款要明说，技术正确性优先于认同用户；第三，模型升级后回头删脚手架——v1 到 v2 删掉的代码规范条款，就是被新模型内化了的证据。点按钮看看我们这台玩具 harness 真正发出去的系统提示词，对照找一找这十条。</p>
+    <button class="btn-copy">复制脚本</button>
+    <div class="tip">配合画面：「点按钮」时切到「查看实时系统提示词」，逐段高亮三段结构。</div>
+  </div>
+</section>

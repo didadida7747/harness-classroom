@@ -1,0 +1,85 @@
+<!-- AUTO-GENERATED FILE: 请编辑 course/src/* 或 course/assets/harness_web.py，然后运行 python tools/embed.py 重新生成 -->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harness 交互式课堂 · 把 Claude Code 的机制玩一遍</title>
+<style>
+/*__INLINE_CSS__*/
+</style>
+</head>
+<body>
+
+<nav id="toc" aria-label="课程章节导航">
+  <div class="logo">⚙️ Harness 课堂</div>
+  <div class="series">「大学生玩 Agent」系列 · 第 1 批成品</div>
+  <a data-nav href="#ch0" class="active" aria-current="page">开场 · 使用说明<small>这是什么 / 怎么玩</small></a>
+  <a data-nav href="#ch1">01 主循环 · 心脏<small>精读00+01 · §4</small></a>
+  <a data-nav href="#ch2">02 工具系统 · 四肢<small>精读02+07b · §1</small></a>
+  <a data-nav href="#ch3">03 权限门 · 缰绳<small>精读03 · §2</small></a>
+  <a data-nav href="#ch4">04 上下文工程 · 预算<small>精读04+10 · §5</small></a>
+  <a data-nav href="#ch5">05 系统提示词 · 出厂设置<small>精读07+07b · §3</small></a>
+  <div class="toc-foot">
+    <span id="kernel-chip" class="chip loading" role="status" aria-live="polite">内核加载中…</span>
+    <a href="assets/harness_web.py" target="_blank" rel="noopener">📄 harness_web.py 源码</a>
+    <a href="../README.md" target="_blank" rel="noopener">📄 README / 一致性说明</a>
+  </div>
+</nav>
+
+<main id="content">
+<!--__CHAPTERS__-->
+</main>
+
+<!-- ======================== 右侧事件流 ======================== -->
+<aside id="lab" aria-label="实时事件流与回放控制台">
+  <button class="drawer-toggle" id="drawer-toggle" aria-expanded="false" aria-controls="lab">▲ 事件流 / 消息历史（点我展开）</button>
+  <div class="lab-head">
+    <div class="lab-title">⌨ 实时事件流 <span id="kernel-chip2" class="chip loading" role="status" aria-live="polite">内核加载中…</span></div>
+    <div class="stats">
+      <span>轮 <b id="st-turn">0</b></span>
+      <span>工具调用 <b id="st-call">0</b></span>
+      <span class="st-deny">拦截 <b id="st-deny">0</b></span>
+      <span class="st-compact">压缩 <b id="st-compact">0</b></span>
+      <span class="st-trunc">裁剪 <b id="st-trunc">0</b></span>
+    </div>
+    <div class="wm"><div class="wm-bar"><div id="wm-fill"></div></div><span id="wm-text">水位 ~0 tok</span></div>
+    <div class="sparkwrap"><svg id="wm-spark" viewBox="0 0 100 32" preserveAspectRatio="none" aria-label="上下文水位曲线">
+      <line id="wm-base" x1="0" y1="6" x2="100" y2="6"></line>
+      <polyline id="wm-line" points=""></polyline>
+    </svg><div class="spark-cap" id="spark-cap">水位曲线（虚线 = 预算线，随回放/拖动同步）</div></div>
+    <div class="lab-tools">
+      <button id="btn-inspector" class="btn-aux">消息历史透视</button>
+      <button id="btn-reset" class="btn-aux">重置沙箱</button>
+      <button id="btn-clear" class="btn-aux">清空事件流</button>
+      <button id="btn-export-md" class="btn-aux" disabled title="把本次运行导出为 Markdown 讲稿素材">导出 trace (MD)</button>
+      <button id="btn-export-json" class="btn-aux" disabled title="导出原始事件 JSON">JSON</button>
+    </div>
+    <div class="player" role="group" aria-label="事件回放控制">
+      <button id="pb-start" disabled title="到开头" aria-label="到开头">⏮</button>
+      <button id="pb-prev" disabled title="上一步（←）" aria-label="上一步">◀</button>
+      <button id="pb-play" disabled title="播放/暂停（空格）" aria-label="播放">▶</button>
+      <button id="pb-next" disabled title="下一步（→）" aria-label="下一步">▶|</button>
+      <button id="pb-end" disabled title="到结尾" aria-label="到结尾">⏭</button>
+      <input type="range" id="scrub" min="0" max="0" value="0" disabled title="拖动逐帧回放" aria-label="事件回放进度">
+      <select id="pb-speed" disabled title="播放速度" aria-label="播放速度">
+        <option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option>
+      </select>
+      <span class="p-time" id="p-time">0/0</span>
+    </div>
+  </div>
+  <div id="stream" class="stream" aria-live="polite"><div class="stream-empty">⬅ 点任意「剧本按钮」开始。<br><br>这里的每一行都是 harness 真实发出的事件：<br>· <b>模型说</b> —— 每轮模型的话（会进入历史的工作记忆）<br>· <b>工具调用 / 结果</b> —— 提议、执行、裁剪<br>· <b>🚫 拦截</b> —— 权限门 deny，理由回填给模型<br>· <b>微压缩</b> —— 老工具结果 → 占位符<br>· <b>水位</b> —— 上下文 token 估算 / 预算</div></div>
+  <div id="inspector" hidden></div>
+</aside>
+
+<script type="text/x-python" id="harness-src">#__BEGIN_HARNESS_WEB_PY__
+#__END_HARNESS_WEB_PY__</script>
+
+<script>
+(() => {
+"use strict";
+/*__INLINE_JS__*/
+})();
+</script>
+</body>
+</html>

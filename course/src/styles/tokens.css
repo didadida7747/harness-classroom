@@ -1,0 +1,39 @@
+/* ============================================================
+   tokens.css —— 设计变量、基础重置与通用排版工具类
+   ============================================================ */
+:root{
+  --bg:#f5f2ea; --paper:#fffdf7; --ink:#26221b; --muted:#7a7264;
+  --line:#e4ddcc; --term:#14181d; --term-ink:#d6dde6; --term-line:#2a313a;
+  --mono:"Cascadia Code",Consolas,"JetBrains Mono",monospace;
+  --sans:"Segoe UI","Microsoft YaHei",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{height:100%}
+body{
+  display:grid;grid-template-columns:236px minmax(0,1fr) 410px;grid-template-rows:minmax(0,1fr);
+  height:100vh;overflow:hidden;
+  background:var(--bg);color:var(--ink);font:15px/1.75 var(--sans);
+}
+nav,#content,aside{min-height:0;min-width:0}
+a{color:#9a6b1f}
+button{font-family:var(--sans)}
+
+/* ---------- 通用工具类（补齐遗漏的 .mono 并收敛散落内联样式） ---------- */
+.mono{font-family:var(--mono)}
+.note-muted{font-size:13px;color:var(--muted)}
+.note-sm{font-size:12.5px;color:var(--muted)}
+.note-xs{font-size:12px;color:var(--muted)}
+.note-md{font-size:13.5px;color:var(--muted)}
+.lead-copy{font-size:14px}
+.list-compact{font-size:13.5px}
+.list-body{font-size:14px}
+.fw-normal{font-weight:400}
+.mt-xs{margin-top:6px}
+.mt-sm{margin-top:8px}
+.mt-md{margin-top:10px}
+.mt-lg{margin-top:14px}
+.mt-xl{margin-top:16px}
+.pre-wrap{white-space:pre-wrap}
+.summary-toggle{cursor:pointer;font-weight:600}
+.w-fixed-overhead{width:38%}
+.fnode-ch2-note{border-color:#0f766e;color:#0f766e;background:#f0faf8}

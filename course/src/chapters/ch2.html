@@ -1,0 +1,70 @@
+<!-- ======================== ch2 工具系统 ======================== -->
+<section class="chapter" id="ch2" style="--acc:#0f766e">
+  <header class="ch-head">
+    <div class="ch-no">CHAPTER 02 · 精读 02 工具系统 + 07b 工具定义批注 · toy harness §1</div>
+    <h2>工具系统：决定模型能做什么</h2>
+    <div class="ch-map">关键词：工具三件套 ｜ 结果裁剪 ｜ 读前写后护栏 ｜ 描述即提示词 ｜ 950 行事故史</div>
+  </header>
+
+  <div class="box readbox">
+    <h3>⏱ 3 分钟精读摘要</h3>
+    <p>每个工具都是<b>三件套</b>：schema（给模型看的说明书）＋ 参数校验 ＋ harness 里的执行函数。Claude Code 的清单刻意保持<b>少量、正交</b>：读（Read/Grep/Glob）和写（Edit/Write）严格分开，搜索不靠 bash 凑合。</p>
+    <ul>
+      <li><b>返回值裁剪到「刚好够做决策」</b>：上下文是预算，工具是花预算的地方。90% 的上下文爆炸来自「工具结果不做裁剪」。</li>
+      <li><b>把幻觉防线内置进工具协议</b>：覆盖文件前必须先读过（本课的 READ_BEFORE_WRITE）；Edit 必须给 old_string 当校验锚点，匹配不上就报错还给模型。校验内置在交互协议里，比事后检查便宜一个数量级。</li>
+      <li><b>工具描述是提示词工程</b>：描述会原样进入系统提示词。一个精确的负面示例，胜过提示词里十句「请小心使用」。</li>
+      <li><b>950 行工具定义是一部事故史</b>（07b 篇）：每条 NEVER 背后都有一次真实翻车——「输出超 30000 字符截断」写进描述，是让模型知道自己看到的是被裁剪的世界。</li>
+    </ul>
+    <div class="steal">💼 <b>你能偷走什么</b>：设计任何「模型改状态」的工具，先问两句——校验内置了吗？校验失败的信息能不能让模型自己修正？答不上来就别上线。</div>
+  </div>
+
+  <div class="box diagbox">
+    <h3>🔧 机制示意图：一次工具调用的完整旅程</h3>
+    <div class="hflow">
+      <div class="fnode">模型提议 tool_use<span class="why">只有提议权</span></div>
+      <div class="harrow">→</div>
+      <div class="fnode guard">沙箱路径安检<span class="why">_sandbox_path：越界直接拒绝</span></div>
+      <div class="harrow">→</div>
+      <div class="fnode guard">幻觉防线<span class="why">覆盖前必须先读过</span></div>
+      <div class="harrow">→</div>
+      <div class="fnode">执行 fn</div>
+      <div class="harrow">→</div>
+      <div class="fnode hl">结果裁剪 → 回填<span class="why">TOOL_RESULT_CHAR_LIMIT = 1200</span></div>
+    </div>
+    <div class="flow mt-xs">
+      <div class="fnode dashed fnode-ch2-note">本课四个工具：list_dir / read_file（带行号+分页）/ write_file / run_bash——「读」和「写」严格分开，写有协议校验</div>
+    </div>
+  </div>
+
+  <div class="box labbox">
+    <h3>🧪 动手玩</h3>
+    <p class="lab-hint">剧本 ① 复刻 trace 批注里的「复跑场景」：预置上一轮留下的 report.md，模型<b>先被护栏拒绝，再自己补课（先读后写）</b>，7 轮收工。剧本 ②/③ 是「裁剪的两面性」对照实验：60 字符时模型发现 <span class="mono">[harness裁剪]</span> 标记并翻页自救；砍到 20 字符连 list_dir 都废了——<b>模型会基于残缺信息得出「目录里没有 .md 文件」的错误结论，而且它不知道自己错了</b>（跑完开消息历史透视对照看）。</p>
+    <div class="btnrow">
+      <button class="btn-script" data-scenario="read_before_write" disabled>触发读前写后护栏<small>read_before_write · 7 轮变体</small></button>
+      <button class="btn-script" data-scenario="truncate_60" disabled>裁剪阈值 → 60 字符<small>truncate_60 · 模型发现被裁剪并自救</small></button>
+      <button class="btn-script" data-scenario="truncate_20" disabled>更狠：→ 20 字符<small>truncate_20 · 模型直接误判（裁剪的两面性）</small></button>
+    </div>
+    <div class="degrade-note">
+      <b>⚠️ Python 内核未加载。</b>实验请在本机终端运行：
+      <div class="cmds">
+        <code>python course/assets/harness_web.py read_before_write</code>
+        <code>python course/assets/harness_web.py truncate_60</code>
+        <code>python course/assets/harness_web.py truncate_20</code>
+      </div>
+    </div>
+  </div>
+
+  <div class="box quizbox">
+    <h3>🤔 思考题（精读 02 篇）</h3>
+    <details><summary>Edit 的 old_string 唯一性校验失败时，harness 应该返回什么信息给模型？返回整个文件？还是返回所有匹配位置？</summary>
+      <div class="answer">不能只回一句 error。最好的返回是：<b>① 有几处匹配、分别在哪些行号；② 两条现成的出路</b>——扩大上下文让 old_string 唯一，或确认后改用 replace_all。Claude Code 把这两条出路预写在了工具描述里（07b 篇），失败信息里内置「怎么办」，模型读到即可自纠、不必再猜。返回整个文件最差：费 token，且把「找位置」这个本该 harness 做的活推回给模型。这就是「错误是信息，不是异常」在工具协议层的落点。</div>
+    </details>
+  </div>
+
+  <div class="box scriptbox">
+    <h3>🎙 口播脚本草稿 <span class="cnt">270 字</span></h3>
+    <p class="vo">这章讲工具。Claude Code 的工具清单很短，但每条设计都值得抄。第一，工具是三件套：给模型看的描述、参数校验、harness 里的执行函数。第二，返回值必须裁剪，上下文是预算，网页全文塞进去，四分之一窗口就没了。第三是我最佩服的一刀：写文件前必须先读过，改文件必须给原文片段当校验锚点，匹配不上就报错还给模型。这两道防线把幻觉直接堵死在工具协议里。点读前写后护栏按钮，看模型被拒绝之后怎么自己补课；再点极限裁剪，看结果被砍到二十个字符时，模型怎么基于残缺世界得出错误结论。记住：工具描述也是提示词，一个精确的负面示例，胜过十句请小心使用。</p>
+    <button class="btn-copy">复制脚本</button>
+    <div class="tip">配合画面：「自己补课」时事件流正走到 read_file 补读；「错误结论」对应 truncate_20 的最后一轮。</div>
+  </div>
+</section>

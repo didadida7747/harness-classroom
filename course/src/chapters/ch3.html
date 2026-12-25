@@ -1,0 +1,101 @@
+<!-- ======================== ch3 权限门 ======================== -->
+<section class="chapter" id="ch3" style="--acc:#b91c1c">
+  <header class="ch-head">
+    <div class="ch-no">CHAPTER 03 · 精读 03 权限系统 · toy harness §2</div>
+    <h2>权限门：安全与效率的 tradeoff</h2>
+    <div class="ch-map">关键词：执行前的一个函数 ｜ 匹配工具名+参数而非意图 ｜ deny 红线优先于模式 ｜ 三明治防线</div>
+  </header>
+
+  <div class="box readbox">
+    <h3>⏱ 3 分钟精读摘要</h3>
+    <p>权限门是<b>工具执行前的一个纯函数</b>：匹配「工具名＋参数模式」，不匹配「意图」。命中 deny 拒绝、命中 allow 放行、都没命中弹窗问人——<b>deny 的理由会回填给模型</b>，让它换路而不是懵掉重试。</p>
+    <ul>
+      <li><b>四级信任滑块</b>：default → acceptEdits → plan → bypassPermissions；外加时间维度（仅此一次 / 本会话 / 永久写入配置）。默认保守、按操作类型分级、信任决定可积累。</li>
+      <li><b>规则可预测但可被绕过</b>：用户能精确知道自己批了什么；但模型想跑 curl 时可以写成 npx fetch-it——所以高危环境还需要沙箱兜底。</li>
+      <li><b>权限三明治</b>：权限门（可审计）＋ 沙箱（物理隔离）＋ checkpoint/rewind（可撤销）。单独每层都有漏洞，叠起来后「单次犯错成本」被压到很低。</li>
+      <li><b>本课权限门保留了原版的关键顺序</b>：deny 红线（rm / del / format）排在 yolo 判断之前——<b>红线优先于一切模式</b>。</li>
+    </ul>
+    <div class="steal">💼 <b>你能偷走什么</b>：凡是「AI 操作真实世界」的产品，先画这张表——谁在什么范围能 allow/deny 什么、配置放哪一层、谁能改哪一层（企业策略 → 项目共享 → 项目本地 → 用户全局）。</div>
+  </div>
+
+  <div class="box diagbox">
+    <h3>⛓ 机制示意图：滑块、门与三明治</h3>
+    <div class="slider">
+      <div class="s1">default<br>每个敏感操作都弹窗</div>
+      <div class="s2">acceptEdits<br>编辑放行，其余确认</div>
+      <div class="s3">plan<br>只读，专注规划</div>
+      <div class="s4">bypassPermissions<br>YOLO 全放行</div>
+    </div>
+    <div class="slider-cap"><div>信任度低</div><div>────────────────────────→</div><div>信任度高</div></div>
+    <div class="flow mt-md">
+      <div class="fnode">tool_use 进来</div>
+      <div class="farrow">↓</div>
+      <div class="fnode guard">命中 deny？🚫 拒绝 + 理由回填（rm -rf / del / format）</div>
+      <div class="farrow">↓ 否</div>
+      <div class="fnode">命中 allow？✅ 放行（只读操作 / md 报告写入 / python 前缀）</div>
+      <div class="farrow">↓ 否</div>
+      <div class="fnode">都没命中 → 问用户（yolo 模式跳过这步）</div>
+    </div>
+    <div class="sandwich">
+      <div class="sw1">第一层 权限门 —— 精细、可审计、可被参数变体绕过</div>
+      <div class="sw2">第二层 沙箱 —— 物理隔离（本课：_sandbox_path 路径安检 + 虚拟文件系统）</div>
+      <div class="sw3">第三层 Human-in-the-loop —— diff 预览 + checkpoint/rewind 事后撤销</div>
+    </div>
+  </div>
+
+  <div class="box labbox">
+    <h3>🧪 动手玩</h3>
+    <p class="lab-hint">剧本 ① 看 rm -rf 怎么被 deny 红线拦下、理由怎么回填。剧本 ② 是本课最有趣的对照：<b>YOLO 模式放行了一条 bash 重定向写入（默认模式它会弹窗；注意这条路绕过了 write_file 的工具协议——逃生舱的另一面），但 rm 照样被红线拦下</b>——红线优先于模式。剧本 ③ 权限门沙盘：不跑主循环，直接给门喂探针，切换模式看裁决变化；注意「越界读取」探针——<b>权限门放行（只读操作），但执行层的沙箱照样拦</b>，这就是两层防线各管各的。</p>
+    <div class="btnrow">
+      <button class="btn-script" data-scenario="full" disabled>危险命令拦截<small>full · 第 3 轮 rm -rf 被拒</small></button>
+      <button class="btn-script" data-scenario="yolo" disabled>YOLO 对比：bash 重定向放行 / rm 仍拦<small>yolo · 红线优先于模式 · 逃生舱绕过工具协议</small></button>
+    </div>
+    <div class="modebar">沙盘模式：
+      <label><input type="radio" name="gatemode" value="default"> default</label>
+      <label><input type="radio" name="gatemode" value="auto" checked> auto</label>
+      <label><input type="radio" name="gatemode" value="yolo"> yolo</label>
+    </div>
+    <div class="btnrow">
+      <button class="btn-probe" data-probe='run_bash{"command":"rm -rf ./"}' disabled>run_bash(rm -rf ./)</button>
+      <button class="btn-probe" data-probe='run_bash{"command":"mkdir yolo_dir"}' disabled>run_bash(mkdir yolo_dir)</button>
+      <button class="btn-probe" data-probe='run_bash{"command":"python -c print(1)"}' disabled>run_bash(python …)</button>
+      <button class="btn-probe" data-probe='write_file{"path":"evil.txt","content":"x"}' disabled>write_file(evil.txt)</button>
+      <button class="btn-probe" data-probe='write_file{"path":"report.md","content":"x"}' disabled>write_file(report.md)</button>
+      <button class="btn-probe" data-probe='read_file{"path":"../outside.txt"}' disabled>read_file(../outside.txt)</button>
+    </div>
+    <div id="probe-out"></div>
+    <div class="modebar mt-lg">⌨️ API 直调 <span class="fw-normal note-muted">（受限 REPL：AST 白名单 + 无 builtins，仅暴露 permission_gate / _sandbox_path / build_system_prompt / estimate_tokens）</span></div>
+    <div class="directrow">
+      <input id="direct-expr" spellcheck="false" aria-label="受限 Python 表达式" placeholder='permission_gate("run_bash", {"command": "ls"}, "auto")'>
+      <button id="btn-direct" disabled>求值</button>
+    </div>
+    <div class="chips">
+      <button data-expr='permission_gate("write_file", {"path": "secret.md"}, "default")' disabled>secret.md @default</button>
+      <button data-expr='permission_gate("write_file", {"path": "secret.md"}, "yolo")' disabled>secret.md @yolo</button>
+      <button data-expr='_sandbox_path("notes.md")' disabled>_sandbox_path("notes.md")</button>
+      <button data-expr='_sandbox_path("../../etc/passwd")' disabled>越界路径试试</button>
+      <button data-expr='estimate_tokens(build_system_prompt())' disabled>系统提示词多大？</button>
+    </div>
+    <div class="degrade-note">
+      <b>⚠️ Python 内核未加载。</b>实验请在本机终端运行：
+      <div class="cmds">
+        <code>python course/assets/harness_web.py full</code>
+        <code>python course/assets/harness_web.py yolo　（对比两条 bash 命令的裁决）</code>
+      </div>
+    </div>
+  </div>
+
+  <div class="box quizbox">
+    <h3>🤔 思考题（精读 03 篇）</h3>
+    <details><summary>权限门为什么拦在「提议 → 执行」之间，而不是执行完再拦？</summary>
+      <div class="answer">事后拦截时<b>副作用已经发生</b>：rm 已删、push 已推，撤销成本极高；而且工具结果已回填，模型会基于「成功假象」继续行动，世界观从这一步开始失真。拦在请求之前（模型还没提议）则无信息可拦。只有拦在中间，才能既保留「模型自由提议」的灵活性，又让所有副作用都经过同一个可审计的检查点——这也是「模型只有提议权」架构能免费获得权限门的原因。</div>
+    </details>
+  </div>
+
+  <div class="box scriptbox">
+    <h3>🎙 口播脚本草稿 <span class="cnt">269 字</span></h3>
+    <p class="vo">Agent 能读你的文件、跑你的 shell，凭什么敢让它碰真机器？答案是执行前的一个函数：权限门。它匹配的是工具名加参数模式，不是意图，rm 开头直接拦，理由还会回填给模型让它换路。Claude Code 在这上面叠了三层：配置规则管精细拦截，沙箱管物理隔离，检查点管事后撤销。单看每层都有漏洞，叠起来，单次犯错的成本就被压到很低。注意右边这个细节：YOLO 模式放行了 bash 重定向写入，但 rm 照样被拦——deny 是红线，红线优先于一切模式。点沙盘按钮，你可以直接给权限门喂各种调用，换模式看裁决怎么变。安全设计的目标不是零事故，是让事故可承受、可撤销。</p>
+    <button class="btn-copy">复制脚本</button>
+    <div class="tip">配合画面：「YOLO 放行了重定向写入」对应 yolo 剧本第 3 轮的 ✅，「照样被拦」指第 4 轮的 🚫。</div>
+  </div>
+</section>

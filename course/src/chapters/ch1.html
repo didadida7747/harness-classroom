@@ -1,0 +1,90 @@
+<!-- ======================== ch1 主循环 ======================== -->
+<section class="chapter" id="ch1" style="--acc:#b45309">
+  <header class="ch-head">
+    <div class="ch-no">CHAPTER 01 · 精读 00 总览 + 01 主循环 · toy harness §4</div>
+    <h2>主循环：整个系统的心脏</h2>
+    <div class="ch-map">关键词：提议权 vs 执行权 ｜ 结果回填 ｜ 终止信号与数据流同源 ｜ MAX_TURNS 硬边界</div>
+  </header>
+
+  <div class="box readbox">
+    <h3>⏱ 3 分钟精读摘要</h3>
+    <p>剥掉所有花活，Claude Code 的内核是一个 <b>100 行就能写完的循环</b>：①把系统提示词＋环境＋历史＋工具定义组装成「信息包」发给模型 → ②模型回话，附带若干 tool_use <b>提议</b> → ③harness 逐个过权限门、执行、把结果裁剪到预算内 → ④把结果<b>伪装成 user 消息回填</b> → ⑤回到①，直到模型不再要求调用工具为止。</p>
+    <ul>
+      <li><b>为什么：模型只生成文本</b>。tool_use 也是文本。所有「干活」的部分都是 harness 的普通代码——于是权限门、审计、裁剪、打断、回滚这些护栏<b>免费获得</b>。架构上最值钱的一刀，切在「意图」和「执行」之间。</li>
+      <li><b>终止信号与数据流同源</b>：没有显式的 task_done 协议，「不再要工具」就是完成。两套状态会打架，一套天然信号不会。</li>
+      <li><b>错误是信息，不是异常</b>：工具报错不中断循环，错误文本回填给模型，它自己修正路径——所谓「自愈能力」的全部来源。</li>
+      <li><b>MAX_TURNS 是必要之恶</b>：没有它，反复重试同一失败操作的死循环会烧光你的钱。</li>
+    </ul>
+    <div class="steal">💼 <b>你能偷走什么</b>：新项目先问「一个 while + 工具能不能解决」，能就别上 DAG；工具报错信息写成「可行动」的提示（找不到 → 说明找过哪些路径），模型的自愈质量 = 错误信息的质量。</div>
+  </div>
+
+  <div class="box diagbox">
+    <h3>🫀 机制示意图：一个循环，八个编号</h3>
+    <p class="note-xs">▶ 播放剧本时，示意图会随事件流点亮当前阶段；右侧步进播放器可暂停 / 逐帧 / 拖动（借鉴 LLM Visualization 的步进式讲解）。</p>
+    <div class="flow">
+      <div class="fnode" data-step="task">用户任务</div>
+      <div class="farrow">↓</div>
+      <div class="fnode" data-step="assemble">① 组装上下文：系统提示词 + 环境 + 历史 + 工具定义<span class="why">（工具定义第一次请求就全给出去——能力认知先于规划）</span></div>
+      <div class="farrow">↓</div>
+      <div class="fnode hl" data-step="model">② 请求模型（真实产品是流式）<span class="why">流式给用户一个「软否决窗口」：随时 Esc 打断</span></div>
+      <div class="farrow">↓</div>
+      <div class="fnode" data-step="decide">有 tool_use 吗？</div>
+      <div class="fbranch"><span class="no" data-step="stop">无 → ⑤ 终止：任务完成</span><span class="yes">有 ↓ 继续</span></div>
+      <div class="fnode guard" data-step="gate">⑦-1 权限门 <span class="why">deny → 拒绝理由回填给模型（第 3 章细讲）</span></div>
+      <div class="farrow">↓</div>
+      <div class="fnode" data-step="exec">⑦-3 执行工具 → ⑦-4 结果裁剪（本课：1200 字符）</div>
+      <div class="farrow">↓</div>
+      <div class="fnode" data-step="fill">⑧ 结果伪装成 user 消息回填 → <b>回到 ②</b></div>
+      <div class="fnode dashed" data-step="fuse">保险丝：② MAX_TURNS = 15，到顶强制停止</div>
+    </div>
+  </div>
+
+  <div class="box labbox">
+    <h3>🧪 动手玩</h3>
+    <p class="lab-hint">剧本 ① 是精读 <b>trace 批注</b>里那次真实运行的复刻：探索 → 读取 → 被权限门拦 → 调整 → 写报告 → 收工，共 5 轮。剧本 ② 把 MAX_TURNS 压到 2，看硬边界怎么兜底。事件流里注意看：<b>模型的每句话都会进入历史（工作记忆），工具结果以 tool 角色回填。</b></p>
+    <div class="btnrow">
+      <button class="btn-script" data-scenario="full" disabled>完整巡检（5 轮）<small>full · mode=auto</small></button>
+      <button class="btn-script" data-scenario="max_turns_2" disabled>MAX_TURNS 调到 2：看硬边界<small>max_turns_2 · 第 2 轮后强制停止</small></button>
+    </div>
+    <div class="modebar mt-lg">🎛 自由配比台 <span class="fw-normal note-muted">（借鉴 Playground 的旋钮文化：四个旋钮全开，行为分叉自己撞出来）</span></div>
+    <div class="knobs">
+      <label>mode
+        <select id="knob-mode"><option value="auto">auto</option><option value="default">default</option><option value="yolo">yolo</option></select>
+      </label>
+      <label>MAX_TURNS <span class="kv" id="knob-turns-v">15</span>
+        <input type="range" id="knob-turns" min="1" max="15" value="15">
+      </label>
+      <label>裁剪阈值(字符) <span class="kv" id="knob-limit-v">1200</span>
+        <input type="range" id="knob-limit" min="20" max="1200" step="20" value="1200">
+      </label>
+      <label>压缩预算(tok) <span class="kv" id="knob-budget-v">6000</span>
+        <input type="range" id="knob-budget" min="200" max="6000" step="100" value="6000">
+      </label>
+    </div>
+    <div class="btnrow">
+      <button class="btn-script" id="btn-custom" disabled>按旋钮跑一遍<small>run_custom · 沙箱重置为初始两文件</small></button>
+    </div>
+    <div class="degrade-note">
+      <b>⚠️ Python 内核未加载（可能断网 / CDN 被墙）。</b>正文不受影响；实验请在本机终端运行（无需联网）：
+      <div class="cmds">
+        <code>python course/assets/harness_web.py full</code>
+        <code>python course/assets/harness_web.py max_turns_2</code>
+        <code>python toy_agent_harness.py --trace　（原版，看消息结构）</code>
+      </div>
+    </div>
+  </div>
+
+  <div class="box quizbox">
+    <h3>🤔 思考题（精读 01 篇）</h3>
+    <details><summary>为什么「模型不再要求调用工具」可以作为终止信号，而不需要一个明确的「任务完成」协议？</summary>
+      <div class="answer">因为<b>停止信号和数据流同源</b>。如果另设一套 done 协议，会出现两种故障：模型「忘了说 done」→ 循环卡死，或「提前说 done」→ 假完成；而且两套状态（要不要工具 / 做没做完）可能互相矛盾，需要仲裁。而「本轮没有 tool_use」是主循环天然能观测到的事实，零约定成本。代价：模型没法表达「我主动放弃了」——所以真实 harness 还要叠 MAX_TURNS（防死循环）和 Stop Hook（结束时再问一次「你真的做完了吗」）兜底。</div>
+    </details>
+  </div>
+
+  <div class="box scriptbox">
+    <h3>🎙 口播脚本草稿 <span class="cnt">286 字</span></h3>
+    <p class="vo">今天拆 Agent 的心脏：主循环。很多人以为 Agent 有什么神秘架构，其实剥掉花活就一个 while 循环：组装上下文，发给模型，模型回话加工具调用，harness 执行工具，把结果伪装成用户消息回填，再发，直到模型不再要工具为止。两个反直觉的点必须记住。第一，模型只生成文本，所有读文件、跑命令的活儿都是 harness 这边的普通代码干的——模型有提议权，执行权在 harness 手里，所以权限门、审计、裁剪这些护栏才可能存在。第二，工具报错不会让程序崩溃，错误文本直接回填给模型，它自己修正，这就是所谓自愈能力的全部来源。点右边的完整巡检按钮，我们看五轮循环怎么走完一个真实任务。</p>
+    <button class="btn-copy">复制脚本</button>
+    <div class="tip">配合画面：念「点右边的完整巡检按钮」时点击 full，念「自愈能力」时指事件流里的 🚫 拦截事件。</div>
+  </div>
+</section>

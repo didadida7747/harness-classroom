@@ -1,0 +1,73 @@
+<!-- ======================== ch0 开场 ======================== -->
+<section class="chapter active" id="ch0" style="--acc:#78716c">
+  <header class="ch-head hero">
+    <div class="kicker">INTERACTIVE CLASSROOM · 5 CHAPTERS</div>
+    <h1>把 Claude Code 的 harness 机制，亲手玩一遍</h1>
+    <p class="sub">你不是在读文章——右侧事件流是一台<b>真的跑在你浏览器里</b>的迷你 Agent harness（Pyodide 原生执行 Python，不是录屏，不是动画）。每个机制都有「剧本按钮」，点击即触发。</p>
+  </header>
+
+  <div class="box">
+    <h3>先建立三个「设计世界观」<span class="note-xs">（精读 00 篇，后面每一章都会反复见到）</span></h3>
+    <div class="worldcards">
+      <div class="wc"><b>① 一切皆文本，文本即接口</b><span>工具进出、子代理返回、配置全是文本。接口越「笨」，生态越繁荣（MCP 爆发就是因为接口足够通用）。</span></div>
+      <div class="wc"><b>② harness 是护栏堆，不是功能堆</b><span>系统提示词里大半篇幅在讲「不许做什么」。模型热心过头、自信过头，harness 负责把野性约束到工程可接受的范围。</span></div>
+      <div class="wc"><b>③ 省 token 是第一性原理</b><span>上下文是 Agent 最稀缺的资源：裁剪、压缩、渐进式披露、子代理隔离……全是预算管理。</span></div>
+    </div>
+    <p class="note-md">一句话版本：<b>Agent = LLM + 工具 + 循环 + 上下文管理</b>。模型负责「想」，harness 负责一切「干」：读文件、跑命令、拦权限、管上下文。Claude Code 好用的秘密不在模型，在这层执行壳的几十个设计决定。</p>
+  </div>
+
+  <div class="box">
+    <h3>🗺 这间教室怎么玩（5 分钟上手）</h3>
+    <ul>
+      <li>左侧选章 → 读 <b>3 分钟精读摘要</b>（按「机制还原 → 为什么这样设计 → 你能偷走什么」三段展开）；</li>
+      <li>点 <b>剧本按钮</b> → 右侧事件流逐行回放 harness 真实发出的事件（模型的话 / 工具调用 / 权限拦截 / 微压缩 / 上下文水位）；</li>
+      <li>跑完点右侧 <b>「消息历史透视」</b>，看每条消息的 token 占用、结果怎么回填、哪里出现 <span class="mono">[已压缩]</span>；</li>
+      <li>每章 1 道思考题，先自己想，再点开参考答案；</li>
+      <li>录视频直接抄章末 <b>口播脚本草稿</b>（每段 ≤300 字，已校字数，可一键复制）。</li>
+    </ul>
+    <p class="note-muted">内核状态：<span id="kernel-chip-inline" class="chip loading" role="status" aria-live="polite">内核加载中…</span>　Pyodide 需联网加载一次（约 10 MB，来自 jsDelivr CDN）；加载失败会自动降级为「代码展示 + 本地运行说明」，页面绝不白屏。</p>
+  </div>
+
+  <div class="box">
+    <h3>🧬 交互设计的借鉴来源（站在开源肩膀上）</h3>
+    <ul class="list-compact">
+      <li><b>步进播放器 + 示意图联动高亮</b> —— 借鉴 <a href="https://bbycroft.net/llm" target="_blank" rel="noopener">LLM Visualization</a>（bbycroft）的步进式讲解：逐帧走过整条链路，每个阶段在架构图上点亮，而不是看一段线性动画。</li>
+      <li><b>上下文构成条</b> —— 借鉴 <a href="https://github.com/weivwang/trace-wave" target="_blank" rel="noopener">trace-wave</a> / Langfuse 一类 agent trace UI 的 span 级 token 计量语言，把「上下文是预算」变成看得见的比例条。</li>
+      <li><b>自由配比台</b> —— 借鉴 <a href="https://playground.tensorflow.org" target="_blank" rel="noopener">TensorFlow Playground</a> 的旋钮文化：超参滑杆 + 即时反馈，行为分叉让学习者自己撞出来。</li>
+      <li><b>API 直调窗口</b> —— 借鉴浏览器 REPL（Pyodide console / JupyterLite）文化：受限求值，直接戳权限门与沙箱函数。</li>
+      <li><b>同源对照卡</b> —— 素材来自 <a href="https://github.com/x1xhlol/system-prompts-and-models-of-ai-tools" target="_blank" rel="noopener">x1xhlol/system-prompts-and-models-of-ai-tools</a>（144k star 的提示词仓库）与本库 07 篇的逐段核对结论。</li>
+    </ul>
+    <p class="note-muted">取舍标准：只借「交互模式」，不引依赖——以上全部用零库 DOM + Pyodide 标准库实现，保持纯静态可双击。</p>
+  </div>
+
+  <div class="box">
+    <h3>🧩 章节地图（12 篇精读 → 5 章课堂）</h3>
+    <table class="map">
+      <tr><th>本课章节</th><th>精读原文</th><th>toy harness 里的位置</th></tr>
+      <tr><td>01 主循环</td><td>00 总览 · 01 主循环</td><td>§4 主循环 + §5 结果裁剪</td></tr>
+      <tr><td>02 工具系统</td><td>02 工具系统 · 07b 工具定义批注</td><td>§1 工具系统（TOOLS / tool_* 函数）</td></tr>
+      <tr><td>03 权限门</td><td>03 权限系统</td><td>§2 权限门 + _sandbox_path 沙箱</td></tr>
+      <tr><td>04 上下文工程</td><td>04 上下文工程 · 10 逆向库对照</td><td>§5 微压缩（_maybe_compact）</td></tr>
+      <tr><td>05 系统提示词</td><td>07 系统提示词全文批注 · 07b</td><td>§3 MockLLM + build_system_prompt</td></tr>
+    </table>
+    <p class="note-muted">精读里的 05 子代理 / 06 扩展机制（Hooks·Skills）/ 08 工程模式 / 09 博客导读不在本课 5 章内——它们偏「横向视野」，建议先玩完这 5 章再回去读，README 里有阅读顺序。</p>
+  </div>
+
+  <div class="box">
+    <h3>🔬 内核是什么：harness_web.py 与原版的关系</h3>
+    <p class="lead-copy">右侧跑的 Python 是 <b>toy_agent_harness.py（417 行教学版）的浏览器移植版</b>，原文件一字未改。移植只动了必须动的地方，全部标注 <span class="mono">【web 改动】/【web 增补】</span>，逐条对照见 <a href="../README.md" target="_blank" rel="noopener">README 的一致性说明</a>。核心三条：</p>
+    <ul class="list-body">
+      <li><b>文件工具零改动</b>：os.* 直接跑在 Pyodide 的虚拟文件系统（MEMFS）上，沙箱根目录从 playground/ 换成 /lab；</li>
+      <li><b>run_bash 换执行器</b>：subprocess → 纯 Python 模拟 shell（只有 ls / cat / echo / pwd / touch / mkdir / rm / head，未实现的命令返回 exit=127）；</li>
+      <li><b>print → emit() 事件总线</b>：权限门、微压缩、主循环、结果裁剪的逻辑与原版<b>逐行一致</b>。</li>
+    </ul>
+    <details class="srcbox" id="src-view"><summary>📖 断网降级时看这里：展开 harness_web.py 完整源码（<span id="src-lines">约 700 行</span>）</summary><pre id="src-pre">（内核加载成功后这里也会保留源码，可随时对照）</pre></details>
+  </div>
+
+  <div class="box scriptbox">
+    <h3>🎙 口播脚本草稿 · 开场 <span class="cnt">278 字</span></h3>
+    <p class="vo">这节课我们干一件平时不敢干的事：把一个正在运行的 Agent Harness 拆开看。右边的事件流不是动画，是一台真的跑在你浏览器里的迷你 harness——几百行 Python，通过 Pyodide 原生执行，每一步都会流过去。什么是 harness？模型负责想，harness 负责干：读文件、跑命令、拦权限、管上下文，全是它的活。Claude Code 之所以好用，秘密不在模型，在这层执行壳的四十几个设计决定。接下来五章，我们逐个器官玩过去：主循环、工具、权限门、上下文、系统提示词。每个机制你都能亲手触发，看它怎么拦住模型、怎么救回错误。建议开着右侧事件流，边看边点。</p>
+    <button class="btn-copy">复制脚本</button>
+    <div class="tip">提示：录屏时先点一个剧本按钮让事件流动起来，再念这段，画面感最好。</div>
+  </div>
+</section>

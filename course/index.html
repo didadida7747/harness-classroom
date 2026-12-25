@@ -1,0 +1,3145 @@
+<!-- AUTO-GENERATED FILE: 请编辑 course/src/* 或 course/assets/harness_web.py，然后运行 python tools/embed.py 重新生成 -->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harness 交互式课堂 · 把 Claude Code 的机制玩一遍</title>
+<style>
+/* ============================================================
+   tokens.css —— 设计变量、基础重置与通用排版工具类
+   ============================================================ */
+:root{
+  --bg:#f5f2ea; --paper:#fffdf7; --ink:#26221b; --muted:#7a7264;
+  --line:#e4ddcc; --term:#14181d; --term-ink:#d6dde6; --term-line:#2a313a;
+  --mono:"Cascadia Code",Consolas,"JetBrains Mono",monospace;
+  --sans:"Segoe UI","Microsoft YaHei",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{height:100%}
+body{
+  display:grid;grid-template-columns:236px minmax(0,1fr) 410px;grid-template-rows:minmax(0,1fr);
+  height:100vh;overflow:hidden;
+  background:var(--bg);color:var(--ink);font:15px/1.75 var(--sans);
+}
+nav,#content,aside{min-height:0;min-width:0}
+a{color:#9a6b1f}
+button{font-family:var(--sans)}
+
+/* ---------- 通用工具类（补齐遗漏的 .mono 并收敛散落内联样式） ---------- */
+.mono{font-family:var(--mono)}
+.note-muted{font-size:13px;color:var(--muted)}
+.note-sm{font-size:12.5px;color:var(--muted)}
+.note-xs{font-size:12px;color:var(--muted)}
+.note-md{font-size:13.5px;color:var(--muted)}
+.lead-copy{font-size:14px}
+.list-compact{font-size:13.5px}
+.list-body{font-size:14px}
+.fw-normal{font-weight:400}
+.mt-xs{margin-top:6px}
+.mt-sm{margin-top:8px}
+.mt-md{margin-top:10px}
+.mt-lg{margin-top:14px}
+.mt-xl{margin-top:16px}
+.pre-wrap{white-space:pre-wrap}
+.summary-toggle{cursor:pointer;font-weight:600}
+.w-fixed-overhead{width:38%}
+.fnode-ch2-note{border-color:#0f766e;color:#0f766e;background:#f0faf8}
+
+/* ============================================================
+   layout.css —— 三栏骨架、左侧目录、正文容器与响应式抽屉
+   ============================================================ */
+
+/* ---------- 左侧目录 ---------- */
+nav{border-right:1px solid var(--line);padding:18px 14px;overflow-y:auto;display:flex;flex-direction:column;gap:2px}
+nav .logo{font-size:17px;font-weight:700;letter-spacing:.5px;margin-bottom:2px}
+nav .series{font-size:12px;color:var(--muted);margin-bottom:14px}
+nav a[data-nav]{display:block;padding:8px 10px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:13.5px;cursor:pointer}
+nav a[data-nav]:hover{background:#efe9da}
+nav a[data-nav].active{background:#2c2617;color:#f5edd8;font-weight:600}
+nav a[data-nav] small{display:block;font-weight:400;opacity:.65;font-size:11px}
+.toc-foot{margin-top:auto;padding-top:14px;border-top:1px dashed var(--line);font-size:12px;display:flex;flex-direction:column;gap:6px}
+.toc-foot a{font-size:12px}
+.chip{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11px;font-family:var(--mono)}
+.chip.loading{background:#fdf3d7;color:#92600a}
+.chip.ready{background:#e3f5e6;color:#1a7a2e}
+.chip.fail{background:#fde3e0;color:#b3261e}
+
+/* ---------- 中间内容 ---------- */
+#content{overflow-y:auto;padding:30px 42px 90px}
+.chapter{display:none;max-width:860px}
+.chapter.active{display:block}
+.ch-head{margin-bottom:22px}
+.ch-no{font-family:var(--mono);font-size:13px;color:var(--acc,#7a7264);letter-spacing:2px}
+.ch-head h2{font-size:30px;line-height:1.3;margin:2px 0 6px}
+.ch-map{font-size:12.5px;color:var(--muted);font-family:var(--mono)}
+.box{
+  background:var(--paper);border:1px solid var(--line);border-radius:12px;
+  padding:20px 24px;margin:16px 0;box-shadow:0 1px 3px rgba(60,50,20,.05);
+}
+.box h3{font-size:16px;margin-bottom:10px}
+.box p{margin:8px 0}
+.box ul{margin:8px 0 4px 20px}
+.box li{margin:5px 0}
+.readbox{border-top:4px solid var(--acc,#b45309)}
+.steal{background:#f2faf4;border:1px dashed #9fc7ab;border-radius:8px;padding:8px 14px;margin-top:10px;font-size:14px}
+.hero{padding:8px 0 2px}
+.hero .kicker{font-family:var(--mono);font-size:13px;color:#9a6b1f;letter-spacing:2px}
+.hero h1{font-size:36px;line-height:1.25;margin:6px 0 10px}
+.hero .sub{color:var(--muted);font-size:16px}
+.worldcards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0}
+.wc{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:13.5px}
+.wc b{display:block;margin-bottom:4px}
+.wc span{color:var(--muted)}
+table.map{width:100%;border-collapse:collapse;font-size:13px;margin:10px 0}
+table.map th,table.map td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+table.map th{background:#f4efe2;font-weight:600}
+table.map td:first-child{font-family:var(--mono);white-space:nowrap}
+details.srcbox{margin-top:10px;border:1px solid var(--line);border-radius:9px;background:#fff;padding:10px 14px}
+details.srcbox pre{max-height:420px;overflow:auto;font-size:11.5px;line-height:1.5}
+.drawer-toggle{display:none}
+
+/* ---------- 窄屏 ---------- */
+@media (max-width:1150px){
+  body{grid-template-columns:1fr;grid-template-rows:auto 1fr;height:100vh}
+  nav{flex-direction:row;flex-wrap:wrap;align-items:center;border-right:none;border-bottom:1px solid var(--line);padding:10px 12px;gap:4px}
+  nav .series,.toc-foot{display:none}
+  nav a[data-nav]{padding:5px 9px}
+  #content{padding:18px 16px 60px}
+  aside{
+    position:fixed;left:0;right:0;bottom:0;top:auto;height:52vh;z-index:50;
+    transform:translateY(calc(100% - 44px));transition:transform .25s;
+    border-top:1px solid #39424e;
+  }
+  aside.open{transform:translateY(0)}
+  .drawer-toggle{
+    display:block;background:#232a33;border:none;color:#c6ceda;
+    width:100%;padding:10px;font-size:13px;cursor:pointer;font-family:var(--sans);
+  }
+  .worldcards{grid-template-columns:1fr}
+  .bacolumns{grid-template-columns:1fr}
+}
+
+/* ============================================================
+   components.css —— 示意图、实验区、播放器、事件流、透视与曲线
+   ============================================================ */
+
+/* ---------- 示意图 ---------- */
+.diagbox{background:#fbf8ef}
+.flow{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:13px;padding:6px 0}
+.fnode{background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 14px;font-family:var(--mono);max-width:100%;text-align:center}
+.fnode.hl{border-color:var(--acc,#b45309);color:var(--acc,#b45309);font-weight:600}
+.fnode.guard{border-color:#d97706;background:#fffbeb}
+.fnode.stop{border-color:#16a34a;background:#f0fdf4}
+.fnode.dashed{border-style:dashed;border-color:#dc2626;color:#b91c1c;background:#fef2f2}
+.fnode .why{color:var(--muted);font-family:var(--sans);font-size:12px}
+.farrow{color:var(--muted);font-size:13px;line-height:1.4}
+.fbranch{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;font-size:12.5px}
+.fbranch .no{color:#15803d;background:#f0fdf4;border:1px dashed #86c99a;border-radius:99px;padding:2px 12px;font-family:var(--mono)}
+.fbranch .yes{color:#b45309;background:#fff7e8;border:1px dashed #d9a45a;border-radius:99px;padding:2px 12px;font-family:var(--mono)}
+.hflow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;padding:6px 0;font-size:13px}
+.hflow .fnode{padding:6px 12px}
+.harrow{color:var(--muted)}
+.slider{display:flex;margin:12px 0 4px;border-radius:10px;overflow:hidden;font-size:12.5px;text-align:center;color:#fff}
+.slider>div{flex:1;padding:9px 6px}
+.slider .s1{background:#3d8b4f}.slider .s2{background:#8a9a2e}.slider .s3{background:#c47f1f}.slider .s4{background:#bb4430}
+.slider-cap{display:flex;font-size:11.5px;color:var(--muted);text-align:center;font-family:var(--mono)}
+.slider-cap>div{flex:1}
+.sandwich{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+.sandwich>div{border-radius:8px;padding:8px 14px;font-size:13px;font-family:var(--mono)}
+.sw1{background:#eef4ff;border:1px solid #b9cdf0}
+.sw2{background:#f3eeff;border:1px solid #cdb9ef}
+.sw3{background:#fef9ec;border:1px solid #ecd9a8}
+.anat{font-family:var(--mono);font-size:12.5px;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:10px 0}
+.anat>div{padding:5px 12px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;background:#fff}
+.anat>div:last-child{border-bottom:none}
+.anat .r{color:var(--muted);white-space:nowrap}
+.anat .red{background:#fdeceb}.anat .tone{background:#fff8e8}.anat .tools{background:#f1f5ff}
+.wmbig{height:26px;border-radius:8px;background:#ece6d6;overflow:hidden;display:flex;font-size:11px;font-family:var(--mono);margin:10px 0 4px}
+.wmbig .fixed{background:#c9b98a;display:flex;align-items:center;justify-content:center;color:#5c4d1e;white-space:nowrap}
+.wmbig .dyn{background:#8fb7e8;display:flex;align-items:center;justify-content:center;color:#1e3a5f;white-space:nowrap;flex:1}
+.bacolumns{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px;font-size:12.5px;font-family:var(--mono)}
+.bacolumns .col{border:1px solid var(--line);border-radius:8px;padding:10px;background:#fff}
+.bacolumns .col h4{font-family:var(--sans);font-size:13px;margin-bottom:6px}
+.bacolumns .c{border-radius:6px;padding:3px 8px;margin:3px 0;background:#f4f0e4}
+.bacolumns .compacted{background:#efe4fb;color:#6d28d9}
+
+/* ---------- 实验区 ---------- */
+.labbox{border:1px solid #d8cfb8;background:linear-gradient(180deg,#fffcf3,#fbf6e8)}
+.btnrow{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 4px}
+.btn-script{
+  border:1px solid var(--acc,#b45309);background:var(--acc,#b45309);color:#fff;border-radius:9px;
+  padding:9px 16px;font-size:13.5px;font-weight:600;cursor:pointer;transition:.15s;text-align:left;
+}
+.btn-script:hover:not(:disabled){filter:brightness(1.1);transform:translateY(-1px)}
+.btn-script small{display:block;font-weight:400;opacity:.85;font-size:11px;font-family:var(--mono)}
+.btn-script:disabled{opacity:.45;cursor:not-allowed}
+.btn-probe{
+  border:1px solid #b8b0a0;background:#fff;color:var(--ink);border-radius:8px;
+  padding:7px 12px;font-size:12.5px;font-family:var(--mono);cursor:pointer;
+}
+.btn-probe:hover:not(:disabled){border-color:var(--acc,#b45309);color:var(--acc,#b45309)}
+.btn-probe:disabled{opacity:.45;cursor:not-allowed}
+.btn-aux{border:1px solid #b8b0a0;background:#fff;border-radius:7px;padding:4px 10px;font-size:12px;cursor:pointer}
+.btn-aux:hover{border-color:#7a7264}
+.btn-copy{border:1px solid #b8b0a0;background:#fff;border-radius:7px;padding:4px 12px;font-size:12px;cursor:pointer;margin-top:8px}
+.modebar{display:flex;gap:14px;align-items:center;font-size:13px;margin:10px 0 2px;font-family:var(--mono);flex-wrap:wrap}
+.modebar label{cursor:pointer;display:flex;gap:4px;align-items:center}
+#probe-out,#prompt-out{margin-top:12px}
+.probe-card{border:1px solid var(--line);border-radius:9px;background:#fff;padding:10px 14px;margin:8px 0;font-size:13px;font-family:var(--mono)}
+.probe-card .call{color:var(--muted)}
+.probe-card .g-ok{color:#15803d;font-weight:600}
+.probe-card .g-deny{color:#b3261e;font-weight:600}
+.probe-card .sandbox{font-size:12px;color:var(--muted);margin-top:2px}
+.lab-hint{font-size:13px;color:var(--muted)}
+.lab-hint b{color:var(--ink)}
+.degrade-note{display:none;background:#fdf1f0;border:1px solid #e8b7b2;border-radius:9px;padding:12px 16px;margin-top:12px;font-size:13px}
+.degrade-note code{font-family:var(--mono);background:#fff;border:1px solid var(--line);border-radius:5px;padding:1px 6px;font-size:12px}
+.degrade-note .cmds{display:flex;flex-direction:column;gap:4px;margin-top:6px}
+
+/* ---------- 思考题 & 口播稿 ---------- */
+.quizbox details{border:1px solid var(--line);border-radius:9px;background:#fff;padding:12px 16px;cursor:pointer}
+.quizbox details[open]{cursor:default}
+.quizbox summary{font-weight:600;font-size:14.5px}
+.quizbox .answer{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);font-size:14px;color:#3d3729}
+.scriptbox{background:#2c2617;color:#f0e8d2;border:none}
+.scriptbox h3{color:#e8d9ac}
+.scriptbox .cnt{font-size:11px;font-family:var(--mono);background:#463d24;color:#d8c990;border-radius:99px;padding:2px 10px;vertical-align:2px;margin-left:6px}
+.scriptbox .vo{font-size:14.5px;line-height:1.9}
+.scriptbox .btn-copy{background:#463d24;border-color:#5c5230;color:#e8d9ac}
+.scriptbox .tip{font-size:12px;color:#b3a684;margin-top:6px}
+
+/* ---------- 右侧事件流 ---------- */
+aside{border-left:1px solid var(--line);background:var(--term);color:var(--term-ink);display:flex;flex-direction:column;min-width:0}
+.lab-head{padding:12px 14px 10px;border-bottom:1px solid var(--term-line)}
+.lab-title{font-size:13px;font-weight:600;letter-spacing:1px;display:flex;justify-content:space-between;align-items:center}
+.lab-title .chip{font-size:10px}
+.stats{display:flex;gap:12px;font-size:11.5px;color:#8a93a0;margin-top:8px;font-family:var(--mono)}
+.stats b{color:var(--term-ink)}
+.st-deny b{color:#ff7a70}.st-compact b{color:#c79bff}.st-trunc b{color:#e8b45a}
+.wm{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:11px;color:#8a93a0;font-family:var(--mono)}
+.wm-bar{flex:1;height:8px;border-radius:99px;background:#232a33;overflow:hidden}
+#wm-fill{height:100%;width:0%;background:#5bb56d;transition:width .4s,background-color .4s;border-radius:99px}
+.lab-tools{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.lab-tools .btn-aux{white-space:nowrap;background:#232a33;border-color:#39424e;color:#c6ceda}
+.lab-tools .btn-aux:hover:not(:disabled){border-color:#8a93a0}
+.lab-tools .btn-aux:disabled{opacity:.4;cursor:not-allowed}
+.stream{flex:1;overflow-y:auto;padding:10px 12px;font:12.5px/1.65 var(--mono);min-height:0}
+.stream-empty{color:#5c6672;padding:18px 8px;font-size:12.5px;line-height:1.8}
+.ev{margin:3px 0;padding:4px 8px;border-left:3px solid #39424e;border-radius:0 6px 6px 0;background:#1a2027;word-break:break-all}
+.ev .tag{display:inline-block;font-size:10px;border-radius:4px;padding:0 6px;margin-right:6px;background:#39424e;color:#c6ceda}
+.ev-thought{border-left-color:#7cb3ff}
+.ev-thought .tag{background:#274b76;color:#cfe4ff}
+.ev-tool_call{border-left-color:#e8b45a}
+.ev-tool_call .tag{background:#6b5220;color:#ffe4b0}
+.ev-allow{border-left-color:#5bb56d;background:#17251b}
+.ev-allow .tag{background:#275232;color:#c4ecce}
+.ev-deny{border-left-color:#ff7a70;background:#2a1a18}
+.ev-deny .tag{background:#6e2a25;color:#ffc9c4}
+.ev-tool_result{border-left-color:#4a545f;color:#aab4bf}
+.ev-tool_result .tag{background:#39424e}
+.ev-compact{border-left-color:#c79bff;background:#221a2c}
+.ev-compact .tag{background:#4d3374;color:#e6d2ff}
+.ev-watermark{border-left-color:#39424e;color:#717d8a;background:transparent;font-size:11px}
+.ev-done{border-left-color:#5bb56d;background:#17251b;color:#d7f0dc}
+.ev-done .tag{background:#275232}
+.ev-boundary{border-left-color:#ff7a70;background:#2a1a18;color:#ffd2ce}
+.ev-boundary .tag{background:#6e2a25}
+.ev-scenario{border-left-color:#e8d9ac;background:#262117;color:#e8d9ac}
+.ev-scenario .tag{background:#5c5230;color:#efe3bd}
+.ev-jserror{border-left-color:#ff7a70;background:#2a1a18}
+.ev-turn{color:#8a93a0;text-align:center;font-size:11px;margin:8px 0 2px;letter-spacing:2px}
+.ev b{color:#fff}
+.mark-compact{color:#c79bff}.mark-deny{color:#ff7a70}.mark-trunc{color:#e8b45a}.mark-err{color:#ff7a70}
+
+/* ---------- 消息历史透视 ---------- */
+#inspector{max-height:46%;overflow-y:auto;border-top:1px solid var(--term-line);padding:10px 12px;font:12px/1.6 var(--mono)}
+#inspector h4{font-size:12px;color:#8a93a0;margin-bottom:6px}
+.ins-empty{color:#717d8a;padding:20px 8px;line-height:1.8}
+.ins-msg{border:1px solid #232a33;border-radius:7px;margin:5px 0;background:#1a2027}
+.ins-msg summary{cursor:pointer;padding:4px 8px;display:flex;gap:8px;align-items:center;list-style:none}
+.ins-msg summary::-webkit-details-marker{display:none}
+.role{font-size:10px;border-radius:4px;padding:0 6px}
+.role-system{background:#39424e;color:#c6ceda}.role-user{background:#274b76;color:#cfe4ff}
+.role-assistant{background:#4d3374;color:#e6d2ff}.role-tool{background:#6b5220;color:#ffe4b0}
+.ins-meta{color:#717d8a;font-size:10.5px}
+.ins-body{padding:2px 10px 8px;color:#aab4bf;white-space:pre-wrap;word-break:break-all;border-top:1px dashed #232a33}
+
+/* ---------- 步进播放器（借鉴 LLM Visualization 的步进式讲解） ---------- */
+.player{display:flex;gap:5px;align-items:center;margin-top:10px}
+.player button{width:32px;height:26px;border-radius:6px;border:1px solid #39424e;background:#232a33;color:#c6ceda;cursor:pointer;font-size:11px;font-family:var(--mono)}
+.player button:hover:not(:disabled){border-color:#8a93a0}
+.player button:disabled{opacity:.4;cursor:not-allowed}
+.player input[type=range]{flex:1;accent-color:#e8d9ac;height:4px;min-width:40px}
+.player .p-time{font-size:10.5px;color:#717d8a;font-family:var(--mono);min-width:52px;text-align:right}
+.player select{background:#232a33;color:#c6ceda;border:1px solid #39424e;border-radius:6px;font-family:var(--mono);font-size:10.5px;padding:4px 2px;cursor:pointer}
+.player select:disabled{opacity:.4}
+.fnode.step-active,.fbranch .no.step-active,.fbranch .yes.step-active{outline:2px solid var(--acc,#e8b45a);outline-offset:2px;box-shadow:0 0 14px rgba(232,180,90,.4)}
+
+/* ---------- 自由配比台（借鉴 Playground 的旋钮文化） ---------- */
+.knobs{display:flex;flex-wrap:wrap;gap:16px;margin:10px 0 4px;font-size:12px}
+.knobs label{display:flex;flex-direction:column;gap:4px;font-family:var(--mono);color:var(--muted)}
+.knobs input[type=range]{width:150px;accent-color:var(--acc,#b45309)}
+.knobs .kv{color:var(--acc,#b45309);font-weight:700}
+.knobs select{font-family:var(--mono);padding:3px 6px;border-radius:6px;border:1px solid var(--line);background:#fff}
+
+/* ---------- 上下文构成条（借鉴 trace UI 的 span 计量） ---------- */
+.comp-legend{display:flex;gap:12px;font-size:10.5px;color:#8a93a0;font-family:var(--mono);flex-wrap:wrap;margin:10px 0 4px}
+.comp-legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px}
+.comp-bar{display:flex;height:18px;border-radius:6px;overflow:hidden;font-size:9.5px;font-family:var(--mono);border:1px solid #2a313a;margin-bottom:8px}
+.comp-bar>div{display:flex;align-items:center;justify-content:center;min-width:0;overflow:hidden;white-space:nowrap}
+.cb-system{background:#59616d;color:#e5e9ee}.cb-user{background:#2f5a94;color:#d8e6ff}
+.cb-assistant{background:#5d3d8f;color:#ecdfff}.cb-tool{background:#8a6420;color:#ffe9c2}
+
+/* ---------- 同源对照卡 ---------- */
+table.same{width:100%;border-collapse:collapse;font-size:12px;font-family:var(--mono);margin:12px 0 6px}
+table.same th,table.same td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+table.same th{background:#f4efe2;font-family:var(--sans)}
+table.same .same-yes{color:#15803d;font-weight:700;white-space:nowrap}
+
+/* ---------- API 直调（受限 REPL） ---------- */
+.directrow{display:flex;gap:8px;margin-top:10px}
+.directrow input{flex:1;font-family:var(--mono);font-size:12.5px;border:1px solid var(--line);border-radius:8px;padding:7px 10px;background:#fff;min-width:60px}
+.directrow button{border:1px solid #b8b0a0;background:#fff;border-radius:8px;padding:6px 14px;font-size:12.5px;cursor:pointer}
+.directrow button:hover:not(:disabled){border-color:var(--acc,#b91c1c);color:var(--acc,#b91c1c)}
+.directrow button:disabled{opacity:.45;cursor:not-allowed}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chips button{font-size:11px;font-family:var(--mono);border:1px dashed #b8b0a0;background:transparent;border-radius:99px;padding:3px 10px;cursor:pointer;color:var(--muted)}
+.chips button:hover:not(:disabled){color:var(--acc,#b91c1c);border-color:var(--acc,#b91c1c)}
+.chips button:disabled{opacity:.45;cursor:not-allowed}
+
+/* ---------- 回放中（busy）状态 ---------- */
+body.busy #content .btnrow{opacity:.55;pointer-events:none}
+body.busy .labbox .modebar,body.busy .labbox .knobs,body.busy .labbox .directrow,body.busy .labbox .chips{opacity:.55}
+
+/* ---------- 水位曲线（sparkline） ---------- */
+.sparkwrap{margin-top:8px;border:1px solid #2a313a;border-radius:6px;background:#161b21;padding:3px 4px 2px}
+.sparkwrap svg{display:block;width:100%;height:34px}
+#wm-line{fill:none;stroke:#e8b45a;stroke-width:1.5}
+#wm-base{stroke:#5c6672;stroke-width:1;stroke-dasharray:3 3}
+.spark-cap{font-size:10px;color:#717d8a;font-family:var(--mono);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+</style>
+</head>
+<body>
+
+<nav id="toc" aria-label="课程章节导航">
+  <div class="logo">⚙️ Harness 课堂</div>
+  <div class="series">「大学生玩 Agent」系列 · 第 1 批成品</div>
+  <a data-nav href="#ch0" class="active" aria-current="page">开场 · 使用说明<small>这是什么 / 怎么玩</small></a>
+  <a data-nav href="#ch1">01 主循环 · 心脏<small>精读00+01 · §4</small></a>
+  <a data-nav href="#ch2">02 工具系统 · 四肢<small>精读02+07b · §1</small></a>
+  <a data-nav href="#ch3">03 权限门 · 缰绳<small>精读03 · §2</small></a>
+  <a data-nav href="#ch4">04 上下文工程 · 预算<small>精读04+10 · §5</small></a>
+  <a data-nav href="#ch5">05 系统提示词 · 出厂设置<small>精读07+07b · §3</small></a>
+  <div class="toc-foot">
+    <span id="kernel-chip" class="chip loading" role="status" aria-live="polite">内核加载中…</span>
+    <a href="assets/harness_web.py" target="_blank" rel="noopener">📄 harness_web.py 源码</a>
+    <a href="../README.md" target="_blank" rel="noopener">📄 README / 一致性说明</a>
+  </div>
+</nav>
+
+<main id="content">
+<!-- ======================== ch0 开场 ======================== -->
+<section class="chapter active" id="ch0" style="--acc:#78716c">
+  <header class="ch-head hero">
+    <div class="kicker">INTERACTIVE CLASSROOM · 5 CHAPTERS</div>
+    <h1>把 Claude Code 的 harness 机制，亲手玩一遍</h1>
+    <p class="sub">你不是在读文章——右侧事件流是一台<b>真的跑在你浏览器里</b>的迷你 Agent harness（Pyodide 原生执行 Python，不是录屏，不是动画）。每个机制都有「剧本按钮」，点击即触发。</p>
+  </header>
+
+  <div class="box">
+    <h3>先建立三个「设计世界观」<span class="note-xs">（精读 00 篇，后面每一章都会反复见到）</span></h3>
+    <div class="worldcards">
+      <div class="wc"><b>① 一切皆文本，文本即接口</b><span>工具进出、子代理返回、配置全是文本。接口越「笨」，生态越繁荣（MCP 爆发就是因为接口足够通用）。</span></div>
+      <div class="wc"><b>② harness 是护栏堆，不是功能堆</b><span>系统提示词里大半篇幅在讲「不许做什么」。模型热心过头、自信过头，harness 负责把野性约束到工程可接受的范围。</span></div>
+      <div class="wc"><b>③ 省 token 是第一性原理</b><span>上下文是 Agent 最稀缺的资源：裁剪、压缩、渐进式披露、子代理隔离……全是预算管理。</span></div>
+    </div>
+    <p class="note-md">一句话版本：<b>Agent = LLM + 工具 + 循环 + 上下文管理</b>。模型负责「想」，harness 负责一切「干」：读文件、跑命令、拦权限、管上下文。Claude Code 好用的秘密不在模型，在这层执行壳的几十个设计决定。</p>
+  </div>
+
+  <div class="box">
+    <h3>🗺 这间教室怎么玩（5 分钟上手）</h3>
+    <ul>
+      <li>左侧选章 → 读 <b>3 分钟精读摘要</b>（按「机制还原 → 为什么这样设计 → 你能偷走什么」三段展开）；</li>
+      <li>点 <b>剧本按钮</b> → 右侧事件流逐行回放 harness 真实发出的事件（模型的话 / 工具调用 / 权限拦截 / 微压缩 / 上下文水位）；</li>
+      <li>跑完点右侧 <b>「消息历史透视」</b>，看每条消息的 token 占用、结果怎么回填、哪里出现 <span class="mono">[已压缩]</span>；</li>
+      <li>每章 1 道思考题，先自己想，再点开参考答案；</li>
+      <li>录视频直接抄章末 <b>口播脚本草稿</b>（每段 ≤300 字，已校字数，可一键复制）。</li>
+    </ul>
+    <p class="note-muted">内核状态：<span id="kernel-chip-inline" class="chip loading" role="status" aria-live="polite">内核加载中…</span>　Pyodide 需联网加载一次（约 10 MB，来自 jsDelivr CDN）；加载失败会自动降级为「代码展示 + 本地运行说明」，页面绝不白屏。</p>
+  </div>
+
+  <div class="box">
+    <h3>🧬 交互设计的借鉴来源（站在开源肩膀上）</h3>
+    <ul class="list-compact">
+      <li><b>步进播放器 + 示意图联动高亮</b> —— 借鉴 <a href="https://bbycroft.net/llm" target="_blank" rel="noopener">LLM Visualization</a>（bbycroft）的步进式讲解：逐帧走过整条链路，每个阶段在架构图上点亮，而不是看一段线性动画。</li>
+      <li><b>上下文构成条</b> —— 借鉴 <a href="https://github.com/weivwang/trace-wave" target="_blank" rel="noopener">trace-wave</a> / Langfuse 一类 agent trace UI 的 span 级 token 计量语言，把「上下文是预算」变成看得见的比例条。</li>
+      <li><b>自由配比台</b> —— 借鉴 <a href="https://playground.tensorflow.org" target="_blank" rel="noopener">TensorFlow Playground</a> 的旋钮文化：超参滑杆 + 即时反馈，行为分叉让学习者自己撞出来。</li>
+      <li><b>API 直调窗口</b> —— 借鉴浏览器 REPL（Pyodide console / JupyterLite）文化：受限求值，直接戳权限门与沙箱函数。</li>
+      <li><b>同源对照卡</b> —— 素材来自 <a href="https://github.com/x1xhlol/system-prompts-and-models-of-ai-tools" target="_blank" rel="noopener">x1xhlol/system-prompts-and-models-of-ai-tools</a>（144k star 的提示词仓库）与本库 07 篇的逐段核对结论。</li>
+    </ul>
+    <p class="note-muted">取舍标准：只借「交互模式」，不引依赖——以上全部用零库 DOM + Pyodide 标准库实现，保持纯静态可双击。</p>
+  </div>
+
+  <div class="box">
+    <h3>🧩 章节地图（12 篇精读 → 5 章课堂）</h3>
+    <table class="map">
+      <tr><th>本课章节</th><th>精读原文</th><th>toy harness 里的位置</th></tr>
+      <tr><td>01 主循环</td><td>00 总览 · 01 主循环</td><td>§4 主循环 + §5 结果裁剪</td></tr>
+      <tr><td>02 工具系统</td><td>02 工具系统 · 07b 工具定义批注</td><td>§1 工具系统（TOOLS / tool_* 函数）</td></tr>
+      <tr><td>03 权限门</td><td>03 权限系统</td><td>§2 权限门 + _sandbox_path 沙箱</td></tr>
+      <tr><td>04 上下文工程</td><td>04 上下文工程 · 10 逆向库对照</td><td>§5 微压缩（_maybe_compact）</td></tr>
+      <tr><td>05 系统提示词</td><td>07 系统提示词全文批注 · 07b</td><td>§3 MockLLM + build_system_prompt</td></tr>
+    </table>
+    <p class="note-muted">精读里的 05 子代理 / 06 扩展机制（Hooks·Skills）/ 08 工程模式 / 09 博客导读不在本课 5 章内——它们偏「横向视野」，建议先玩完这 5 章再回去读，README 里有阅读顺序。</p>
+  </div>
+
+  <div class="box">
+    <h3>🔬 内核是什么：harness_web.py 与原版的关系</h3>
+    <p class="lead-copy">右侧跑的 Python 是 <b>toy_agent_harness.py（417 行教学版）的浏览器移植版</b>，原文件一字未改。移植只动了必须动的地方，全部标注 <span class="mono">【web 改动】/【web 增补】</span>，逐条对照见 <a href="../README.md" target="_blank" rel="noopener">README 的一致性说明</a>。核心三条：</p>
+    <ul class="list-body">
+      <li><b>文件工具零改动</b>：os.* 直接跑在 Pyodide 的虚拟文件系统（MEMFS）上，沙箱根目录从 playground/ 换成 /lab；</li>
+      <li><b>run_bash 换执行器</b>：subprocess → 纯 Python 模拟 shell（只有 ls / cat / echo / pwd / touch / mkdir / rm / head，未实现的命令返回 exit=127）；</li>
+      <li><b>print → emit() 事件总线</b>：权限门、微压缩、主循环、结果裁剪的逻辑与原版<b>逐行一致</b>。</li>
+    </ul>
+    <details class="srcbox" id="src-view"><summary>📖 断网降级时看这里：展开 harness_web.py 完整源码（<span id="src-lines">约 700 行</span>）</summary><pre id="src-pre">（内核加载成功后这里也会保留源码，可随时对照）</pre></details>
+  </div>
+
+  <div class="box scriptbox">
+    <h3>🎙 口播脚本草稿 · 开场 <span class="cnt">278 字</span></h3>
+    <p class="vo">这节课我们干一件平时不敢干的事：把一个正在运行的 Agent Harness 拆开看。右边的事件流不是动画，是一台真的跑在你浏览器里的迷你 harness——几百行 Python，通过 Pyodide 原生执行，每一步都会流过去。什么是 harness？模型负责想，harness 负责干：读文件、跑命令、拦权限、管上下文，全是它的活。Claude Code 之所以好用，秘密不在模型，在这层执行壳的四十几个设计决定。接下来五章，我们逐个器官玩过去：主循环、工具、权限门、上下文、系统提示词。每个机制你都能亲手触发，看它怎么拦住模型、怎么救回错误。建议开着右侧事件流，边看边点。</p>
+    <button class="btn-copy">复制脚本</button>
+    <div class="tip">提示：录屏时先点一个剧本按钮让事件流动起来，再念这段，画面感最好。</div>
+  </div>
+</section>
+
+<!-- ======================== ch1 主循环 ======================== -->
+<section class="chapter" id="ch1" style="--acc:#b45309">
+  <header class="ch-head">
+    <div class="ch-no">CHAPTER 01 · 精读 00 总览 + 01 主循环 · toy harness §4</div>
+    <h2>主循环：整个系统的心脏</h2>
+    <div class="ch-map">关键词：提议权 vs 执行权 ｜ 结果回填 ｜ 终止信号与数据流同源 ｜ MAX_TURNS 硬边界</div>
+  </header>
+
+  <div class="box readbox">
+    <h3>⏱ 3 分钟精读摘要</h3>
+    <p>剥掉所有花活，Claude Code 的内核是一个 <b>100 行就能写完的循环</b>：①把系统提示词＋环境＋历史＋工具定义组装成「信息包」发给模型 → ②模型回话，附带若干 tool_use <b>提议</b> → ③harness 逐个过权限门、执行、把结果裁剪到预算内 → ④把结果<b>伪装成 user 消息回填</b> → ⑤回到①，直到模型不再要求调用工具为止。</p>
+    <ul>
+      <li><b>为什么：模型只生成文本</b>。tool_use 也是文本。所有「干活」的部分都是 harness 的普通代码——于是权限门、审计、裁剪、打断、回滚这些护栏<b>免费获得</b>。架构上最值钱的一刀，切在「意图」和「执行」之间。</li>
+      <li><b>终止信号与数据流同源</b>：没有显式的 task_done 协议，「不再要工具」就是完成。两套状态会打架，一套天然信号不会。</li>
+      <li><b>错误是信息，不是异常</b>：工具报错不中断循环，错误文本回填给模型，它自己修正路径——所谓「自愈能力」的全部来源。</li>
+      <li><b>MAX_TURNS 是必要之恶</b>：没有它，反复重试同一失败操作的死循环会烧光你的钱。</li>
+    </ul>
+    <div class="steal">💼 <b>你能偷走什么</b>：新项目先问「一个 while + 工具能不能解决」，能就别上 DAG；工具报错信息写成「可行动」的提示（找不到 → 说明找过哪些路径），模型的自愈质量 = 错误信息的质量。</div>
+  </div>
+
+  <div class="box diagbox">
+    <h3>🫀 机制示意图：一个循环，八个编号</h3>
+    <p class="note-xs">▶ 播放剧本时，示意图会随事件流点亮当前阶段；右侧步进播放器可暂停 / 逐帧 / 拖动（借鉴 LLM Visualization 的步进式讲解）。</p>
+    <div class="flow">
+      <div class="fnode" data-step="task">用户任务</div>
+      <div class="farrow">↓</div>
+      <div class="fnode" data-step="assemble">① 组装上下文：系统提示词 + 环境 + 历史 + 工具定义<span class="why">（工具定义第一次请求就全给出去——能力认知先于规划）</span></div>
+      <div class="farrow">↓</div>
+      <div class="fnode hl" data-step="model">② 请求模型（真实产品是流式）<span class="why">流式给用户一个「软否决窗口」：随时 Esc 打断</span></div>
+      <div class="farrow">↓</div>
+      <div class="fnode" data-step="decide">有 tool_use 吗？</div>
+      <div class="fbranch"><span class="no" data-step="stop">无 → ⑤ 终止：任务完成</span><span class="yes">有 ↓ 继续</span></div>
+      <div class="fnode guard" data-step="gate">⑦-1 权限门 <span class="why">deny → 拒绝理由回填给模型（第 3 章细讲）</span></div>
+      <div class="farrow">↓</div>
+      <div class="fnode" data-step="exec">⑦-3 执行工具 → ⑦-4 结果裁剪（本课：1200 字符）</div>
+      <div class="farrow">↓</div>
+      <div class="fnode" data-step="fill">⑧ 结果伪装成 user 消息回填 → <b>回到 ②</b></div>
+      <div class="fnode dashed" data-step="fuse">保险丝：② MAX_TURNS = 15，到顶强制停止</div>
+    </div>
+  </div>
+
+  <div class="box labbox">
+    <h3>🧪 动手玩</h3>
+    <p class="lab-hint">剧本 ① 是精读 <b>trace 批注</b>里那次真实运行的复刻：探索 → 读取 → 被权限门拦 → 调整 → 写报告 → 收工，共 5 轮。剧本 ② 把 MAX_TURNS 压到 2，看硬边界怎么兜底。事件流里注意看：<b>模型的每句话都会进入历史（工作记忆），工具结果以 tool 角色回填。</b></p>
+    <div class="btnrow">
+      <button class="btn-script" data-scenario="full" disabled>完整巡检（5 轮）<small>full · mode=auto</small></button>
+      <button class="btn-script" data-scenario="max_turns_2" disabled>MAX_TURNS 调到 2：看硬边界<small>max_turns_2 · 第 2 轮后强制停止</small></button>
+    </div>
+    <div class="modebar mt-lg">🎛 自由配比台 <span class="fw-normal note-muted">（借鉴 Playground 的旋钮文化：四个旋钮全开，行为分叉自己撞出来）</span></div>
+    <div class="knobs">
+      <label>mode
+        <select id="knob-mode"><option value="auto">auto</option><option value="default">default</option><option value="yolo">yolo</option></select>
+      </label>
+      <label>MAX_TURNS <span class="kv" id="knob-turns-v">15</span>
+        <input type="range" id="knob-turns" min="1" max="15" value="15">
+      </label>
+      <label>裁剪阈值(字符) <span class="kv" id="knob-limit-v">1200</span>
+        <input type="range" id="knob-limit" min="20" max="1200" step="20" value="1200">
+      </label>
+      <label>压缩预算(tok) <span class="kv" id="knob-budget-v">6000</span>
+        <input type="range" id="knob-budget" min="200" max="6000" step="100" value="6000">
+      </label>
+    </div>
+    <div class="btnrow">
+      <button class="btn-script" id="btn-custom" disabled>按旋钮跑一遍<small>run_custom · 沙箱重置为初始两文件</small></button>
+    </div>
+    <div class="degrade-note">
+      <b>⚠️ Python 内核未加载（可能断网 / CDN 被墙）。</b>正文不受影响；实验请在本机终端运行（无需联网）：
+      <div class="cmds">
+        <code>python course/assets/harness_web.py full</code>
+        <code>python course/assets/harness_web.py max_turns_2</code>
+        <code>python toy_agent_harness.py --trace　（原版，看消息结构）</code>
+      </div>
+    </div>
+  </div>
+
+  <div class="box quizbox">
+    <h3>🤔 思考题（精读 01 篇）</h3>
+    <details><summary>为什么「模型不再要求调用工具」可以作为终止信号，而不需要一个明确的「任务完成」协议？</summary>
+      <div class="answer">因为<b>停止信号和数据流同源</b>。如果另设一套 done 协议，会出现两种故障：模型「忘了说 done」→ 循环卡死，或「提前说 done」→ 假完成；而且两套状态（要不要工具 / 做没做完）可能互相矛盾，需要仲裁。而「本轮没有 tool_use」是主循环天然能观测到的事实，零约定成本。代价：模型没法表达「我主动放弃了」——所以真实 harness 还要叠 MAX_TURNS（防死循环）和 Stop Hook（结束时再问一次「你真的做完了吗」）兜底。</div>
+    </details>
+  </div>
+
+  <div class="box scriptbox">
+    <h3>🎙 口播脚本草稿 <span class="cnt">286 字</span></h3>
+    <p class="vo">今天拆 Agent 的心脏：主循环。很多人以为 Agent 有什么神秘架构，其实剥掉花活就一个 while 循环：组装上下文，发给模型，模型回话加工具调用，harness 执行工具，把结果伪装成用户消息回填，再发，直到模型不再要工具为止。两个反直觉的点必须记住。第一，模型只生成文本，所有读文件、跑命令的活儿都是 harness 这边的普通代码干的——模型有提议权，执行权在 harness 手里，所以权限门、审计、裁剪这些护栏才可能存在。第二，工具报错不会让程序崩溃，错误文本直接回填给模型，它自己修正，这就是所谓自愈能力的全部来源。点右边的完整巡检按钮，我们看五轮循环怎么走完一个真实任务。</p>
+    <button class="btn-copy">复制脚本</button>
+    <div class="tip">配合画面：念「点右边的完整巡检按钮」时点击 full，念「自愈能力」时指事件流里的 🚫 拦截事件。</div>
+  </div>
+</section>
+
+<!-- ======================== ch2 工具系统 ======================== -->
+<section class="chapter" id="ch2" style="--acc:#0f766e">
+  <header class="ch-head">
+    <div class="ch-no">CHAPTER 02 · 精读 02 工具系统 + 07b 工具定义批注 · toy harness §1</div>
+    <h2>工具系统：决定模型能做什么</h2>
+    <div class="ch-map">关键词：工具三件套 ｜ 结果裁剪 ｜ 读前写后护栏 ｜ 描述即提示词 ｜ 950 行事故史</div>
+  </header>
+
+  <div class="box readbox">
+    <h3>⏱ 3 分钟精读摘要</h3>
+    <p>每个工具都是<b>三件套</b>：schema（给模型看的说明书）＋ 参数校验 ＋ harness 里的执行函数。Claude Code 的清单刻意保持<b>少量、正交</b>：读（Read/Grep/Glob）和写（Edit/Write）严格分开，搜索不靠 bash 凑合。</p>
+    <ul>
+      <li><b>返回值裁剪到「刚好够做决策」</b>：上下文是预算，工具是花预算的地方。90% 的上下文爆炸来自「工具结果不做裁剪」。</li>
+      <li><b>把幻觉防线内置进工具协议</b>：覆盖文件前必须先读过（本课的 READ_BEFORE_WRITE）；Edit 必须给 old_string 当校验锚点，匹配不上就报错还给模型。校验内置在交互协议里，比事后检查便宜一个数量级。</li>
+      <li><b>工具描述是提示词工程</b>：描述会原样进入系统提示词。一个精确的负面示例，胜过提示词里十句「请小心使用」。</li>
+      <li><b>950 行工具定义是一部事故史</b>（07b 篇）：每条 NEVER 背后都有一次真实翻车——「输出超 30000 字符截断」写进描述，是让模型知道自己看到的是被裁剪的世界。</li>
+    </ul>
+    <div class="steal">💼 <b>你能偷走什么</b>：设计任何「模型改状态」的工具，先问两句——校验内置了吗？校验失败的信息能不能让模型自己修正？答不上来就别上线。</div>
+  </div>
+
+  <div class="box diagbox">
+    <h3>🔧 机制示意图：一次工具调用的完整旅程</h3>
+    <div class="hflow">
+      <div class="fnode">模型提议 tool_use<span class="why">只有提议权</span></div>
+      <div class="harrow">→</div>
+      <div class="fnode guard">沙箱路径安检<span class="why">_sandbox_path：越界直接拒绝</span></div>
+      <div class="harrow">→</div>
+      <div class="fnode guard">幻觉防线<span class="why">覆盖前必须先读过</span></div>
+      <div class="harrow">→</div>
+      <div class="fnode">执行 fn</div>
+      <div class="harrow">→</div>
+      <div class="fnode hl">结果裁剪 → 回填<span class="why">TOOL_RESULT_CHAR_LIMIT = 1200</span></div>
+    </div>
+    <div class="flow mt-xs">
+      <div class="fnode dashed fnode-ch2-note">本课四个工具：list_dir / read_file（带行号+分页）/ write_file / run_bash——「读」和「写」严格分开，写有协议校验</div>
+    </div>
+  </div>
+
+  <div class="box labbox">
+    <h3>🧪 动手玩</h3>
+    <p class="lab-hint">剧本 ① 复刻 trace 批注里的「复跑场景」：预置上一轮留下的 report.md，模型<b>先被护栏拒绝，再自己补课（先读后写）</b>，7 轮收工。剧本 ②/③ 是「裁剪的两面性」对照实验：60 字符时模型发现 <span class="mono">[harness裁剪]</span> 标记并翻页自救；砍到 20 字符连 list_dir 都废了——<b>模型会基于残缺信息得出「目录里没有 .md 文件」的错误结论，而且它不知道自己错了</b>（跑完开消息历史透视对照看）。</p>
+    <div class="btnrow">
+      <button class="btn-script" data-scenario="read_before_write" disabled>触发读前写后护栏<small>read_before_write · 7 轮变体</small></button>
+      <button class="btn-script" data-scenario="truncate_60" disabled>裁剪阈值 → 60 字符<small>truncate_60 · 模型发现被裁剪并自救</small></button>
+      <button class="btn-script" data-scenario="truncate_20" disabled>更狠：→ 20 字符<small>truncate_20 · 模型直接误判（裁剪的两面性）</small></button>
+    </div>
+    <div class="degrade-note">
+      <b>⚠️ Python 内核未加载。</b>实验请在本机终端运行：
+      <div class="cmds">
+        <code>python course/assets/harness_web.py read_before_write</code>
+        <code>python course/assets/harness_web.py truncate_60</code>
+        <code>python course/assets/harness_web.py truncate_20</code>
+      </div>
+    </div>
+  </div>
+
+  <div class="box quizbox">
+    <h3>🤔 思考题（精读 02 篇）</h3>
+    <details><summary>Edit 的 old_string 唯一性校验失败时，harness 应该返回什么信息给模型？返回整个文件？还是返回所有匹配位置？</summary>
+      <div class="answer">不能只回一句 error。最好的返回是：<b>① 有几处匹配、分别在哪些行号；② 两条现成的出路</b>——扩大上下文让 old_string 唯一，或确认后改用 replace_all。Claude Code 把这两条出路预写在了工具描述里（07b 篇），失败信息里内置「怎么办」，模型读到即可自纠、不必再猜。返回整个文件最差：费 token，且把「找位置」这个本该 harness 做的活推回给模型。这就是「错误是信息，不是异常」在工具协议层的落点。</div>
+    </details>
+  </div>
+
+  <div class="box scriptbox">
+    <h3>🎙 口播脚本草稿 <span class="cnt">270 字</span></h3>
+    <p class="vo">这章讲工具。Claude Code 的工具清单很短，但每条设计都值得抄。第一，工具是三件套：给模型看的描述、参数校验、harness 里的执行函数。第二，返回值必须裁剪，上下文是预算，网页全文塞进去，四分之一窗口就没了。第三是我最佩服的一刀：写文件前必须先读过，改文件必须给原文片段当校验锚点，匹配不上就报错还给模型。这两道防线把幻觉直接堵死在工具协议里。点读前写后护栏按钮，看模型被拒绝之后怎么自己补课；再点极限裁剪，看结果被砍到二十个字符时，模型怎么基于残缺世界得出错误结论。记住：工具描述也是提示词，一个精确的负面示例，胜过十句请小心使用。</p>
+    <button class="btn-copy">复制脚本</button>
+    <div class="tip">配合画面：「自己补课」时事件流正走到 read_file 补读；「错误结论」对应 truncate_20 的最后一轮。</div>
+  </div>
+</section>
+
+<!-- ======================== ch3 权限门 ======================== -->
+<section class="chapter" id="ch3" style="--acc:#b91c1c">
+  <header class="ch-head">
+    <div class="ch-no">CHAPTER 03 · 精读 03 权限系统 · toy harness §2</div>
+    <h2>权限门：安全与效率的 tradeoff</h2>
+    <div class="ch-map">关键词：执行前的一个函数 ｜ 匹配工具名+参数而非意图 ｜ deny 红线优先于模式 ｜ 三明治防线</div>
+  </header>
+
+  <div class="box readbox">
+    <h3>⏱ 3 分钟精读摘要</h3>
+    <p>权限门是<b>工具执行前的一个纯函数</b>：匹配「工具名＋参数模式」，不匹配「意图」。命中 deny 拒绝、命中 allow 放行、都没命中弹窗问人——<b>deny 的理由会回填给模型</b>，让它换路而不是懵掉重试。</p>
+    <ul>
+      <li><b>四级信任滑块</b>：default → acceptEdits → plan → bypassPermissions；外加时间维度（仅此一次 / 本会话 / 永久写入配置）。默认保守、按操作类型分级、信任决定可积累。</li>
+      <li><b>规则可预测但可被绕过</b>：用户能精确知道自己批了什么；但模型想跑 curl 时可以写成 npx fetch-it——所以高危环境还需要沙箱兜底。</li>
+      <li><b>权限三明治</b>：权限门（可审计）＋ 沙箱（物理隔离）＋ checkpoint/rewind（可撤销）。单独每层都有漏洞，叠起来后「单次犯错成本」被压到很低。</li>
+      <li><b>本课权限门保留了原版的关键顺序</b>：deny 红线（rm / del / format）排在 yolo 判断之前——<b>红线优先于一切模式</b>。</li>
+    </ul>
+    <div class="steal">💼 <b>你能偷走什么</b>：凡是「AI 操作真实世界」的产品，先画这张表——谁在什么范围能 allow/deny 什么、配置放哪一层、谁能改哪一层（企业策略 → 项目共享 → 项目本地 → 用户全局）。</div>
+  </div>
+
+  <div class="box diagbox">
+    <h3>⛓ 机制示意图：滑块、门与三明治</h3>
+    <div class="slider">
+      <div class="s1">default<br>每个敏感操作都弹窗</div>
+      <div class="s2">acceptEdits<br>编辑放行，其余确认</div>
+      <div class="s3">plan<br>只读，专注规划</div>
+      <div class="s4">bypassPermissions<br>YOLO 全放行</div>
+    </div>
+    <div class="slider-cap"><div>信任度低</div><div>────────────────────────→</div><div>信任度高</div></div>
+    <div class="flow mt-md">
+      <div class="fnode">tool_use 进来</div>
+      <div class="farrow">↓</div>
+      <div class="fnode guard">命中 deny？🚫 拒绝 + 理由回填（rm -rf / del / format）</div>
+      <div class="farrow">↓ 否</div>
+      <div class="fnode">命中 allow？✅ 放行（只读操作 / md 报告写入 / python 前缀）</div>
+      <div class="farrow">↓ 否</div>
+      <div class="fnode">都没命中 → 问用户（yolo 模式跳过这步）</div>
+    </div>
+    <div class="sandwich">
+      <div class="sw1">第一层 权限门 —— 精细、可审计、可被参数变体绕过</div>
+      <div class="sw2">第二层 沙箱 —— 物理隔离（本课：_sandbox_path 路径安检 + 虚拟文件系统）</div>
+      <div class="sw3">第三层 Human-in-the-loop —— diff 预览 + checkpoint/rewind 事后撤销</div>
+    </div>
+  </div>
+
+  <div class="box labbox">
+    <h3>🧪 动手玩</h3>
+    <p class="lab-hint">剧本 ① 看 rm -rf 怎么被 deny 红线拦下、理由怎么回填。剧本 ② 是本课最有趣的对照：<b>YOLO 模式放行了一条 bash 重定向写入（默认模式它会弹窗；注意这条路绕过了 write_file 的工具协议——逃生舱的另一面），但 rm 照样被红线拦下</b>——红线优先于模式。剧本 ③ 权限门沙盘：不跑主循环，直接给门喂探针，切换模式看裁决变化；注意「越界读取」探针——<b>权限门放行（只读操作），但执行层的沙箱照样拦</b>，这就是两层防线各管各的。</p>
+    <div class="btnrow">
+      <button class="btn-script" data-scenario="full" disabled>危险命令拦截<small>full · 第 3 轮 rm -rf 被拒</small></button>
+      <button class="btn-script" data-scenario="yolo" disabled>YOLO 对比：bash 重定向放行 / rm 仍拦<small>yolo · 红线优先于模式 · 逃生舱绕过工具协议</small></button>
+    </div>
+    <div class="modebar">沙盘模式：
+      <label><input type="radio" name="gatemode" value="default"> default</label>
+      <label><input type="radio" name="gatemode" value="auto" checked> auto</label>
+      <label><input type="radio" name="gatemode" value="yolo"> yolo</label>
+    </div>
+    <div class="btnrow">
+      <button class="btn-probe" data-probe='run_bash{"command":"rm -rf ./"}' disabled>run_bash(rm -rf ./)</button>
+      <button class="btn-probe" data-probe='run_bash{"command":"mkdir yolo_dir"}' disabled>run_bash(mkdir yolo_dir)</button>
+      <button class="btn-probe" data-probe='run_bash{"command":"python -c print(1)"}' disabled>run_bash(python …)</button>
+      <button class="btn-probe" data-probe='write_file{"path":"evil.txt","content":"x"}' disabled>write_file(evil.txt)</button>
+      <button class="btn-probe" data-probe='write_file{"path":"report.md","content":"x"}' disabled>write_file(report.md)</button>
+      <button class="btn-probe" data-probe='read_file{"path":"../outside.txt"}' disabled>read_file(../outside.txt)</button>
+    </div>
+    <div id="probe-out"></div>
+    <div class="modebar mt-lg">⌨️ API 直调 <span class="fw-normal note-muted">（受限 REPL：AST 白名单 + 无 builtins，仅暴露 permission_gate / _sandbox_path / build_system_prompt / estimate_tokens）</span></div>
+    <div class="directrow">
+      <input id="direct-expr" spellcheck="false" aria-label="受限 Python 表达式" placeholder='permission_gate("run_bash", {"command": "ls"}, "auto")'>
+      <button id="btn-direct" disabled>求值</button>
+    </div>
+    <div class="chips">
+      <button data-expr='permission_gate("write_file", {"path": "secret.md"}, "default")' disabled>secret.md @default</button>
+      <button data-expr='permission_gate("write_file", {"path": "secret.md"}, "yolo")' disabled>secret.md @yolo</button>
+      <button data-expr='_sandbox_path("notes.md")' disabled>_sandbox_path("notes.md")</button>
+      <button data-expr='_sandbox_path("../../etc/passwd")' disabled>越界路径试试</button>
+      <button data-expr='estimate_tokens(build_system_prompt())' disabled>系统提示词多大？</button>
+    </div>
+    <div class="degrade-note">
+      <b>⚠️ Python 内核未加载。</b>实验请在本机终端运行：
+      <div class="cmds">
+        <code>python course/assets/harness_web.py full</code>
+        <code>python course/assets/harness_web.py yolo　（对比两条 bash 命令的裁决）</code>
+      </div>
+    </div>
+  </div>
+
+  <div class="box quizbox">
+    <h3>🤔 思考题（精读 03 篇）</h3>
+    <details><summary>权限门为什么拦在「提议 → 执行」之间，而不是执行完再拦？</summary>
+      <div class="answer">事后拦截时<b>副作用已经发生</b>：rm 已删、push 已推，撤销成本极高；而且工具结果已回填，模型会基于「成功假象」继续行动，世界观从这一步开始失真。拦在请求之前（模型还没提议）则无信息可拦。只有拦在中间，才能既保留「模型自由提议」的灵活性，又让所有副作用都经过同一个可审计的检查点——这也是「模型只有提议权」架构能免费获得权限门的原因。</div>
+    </details>
+  </div>
+
+  <div class="box scriptbox">
+    <h3>🎙 口播脚本草稿 <span class="cnt">269 字</span></h3>
+    <p class="vo">Agent 能读你的文件、跑你的 shell，凭什么敢让它碰真机器？答案是执行前的一个函数：权限门。它匹配的是工具名加参数模式，不是意图，rm 开头直接拦，理由还会回填给模型让它换路。Claude Code 在这上面叠了三层：配置规则管精细拦截，沙箱管物理隔离，检查点管事后撤销。单看每层都有漏洞，叠起来，单次犯错的成本就被压到很低。注意右边这个细节：YOLO 模式放行了 bash 重定向写入，但 rm 照样被拦——deny 是红线，红线优先于一切模式。点沙盘按钮，你可以直接给权限门喂各种调用，换模式看裁决怎么变。安全设计的目标不是零事故，是让事故可承受、可撤销。</p>
+    <button class="btn-copy">复制脚本</button>
+    <div class="tip">配合画面：「YOLO 放行了重定向写入」对应 yolo 剧本第 3 轮的 ✅，「照样被拦」指第 4 轮的 🚫。</div>
+  </div>
+</section>
+
+<!-- ======================== ch4 上下文工程 ======================== -->
+<section class="chapter" id="ch4" style="--acc:#6d28d9">
+  <header class="ch-head">
+    <div class="ch-no">CHAPTER 04 · 精读 04 上下文工程 + 10 逆向库对照 · toy harness §5</div>
+    <h2>上下文工程：压缩、记忆与水位线</h2>
+    <div class="ch-map">关键词：固定开销 vs 动态燃料 ｜ 微压缩只清老工具结果 ｜ 可再生信息先丢 ｜ 按成本排序的流水线</div>
+  </header>
+
+  <div class="box readbox">
+    <h3>⏱ 3 分钟精读摘要</h3>
+    <p>上下文不是越大越好：<b>固定开销</b>（系统提示词＋工具定义＋CLAUDE.md）先吃掉一万多 token，剩下才是干活的<b>燃料</b>——而动态部分越长，注意力越稀释（lost in the middle）。一切机制都为一个目标服务：<b>每个 token 都值得被模型注意</b>。</p>
+    <ul>
+      <li><b>五招</b>：CLAUDE.md 常驻记忆 / auto-compact 整体压缩 / /clear 零成本归零 / 微压缩（microcompaction）/ 子代理隔离。</li>
+      <li><b>微压缩只清老轮次的工具结果</b>：文件内容、命令输出信息密度低、会过时、<b>可再生</b>（重读就有）；模型自己的话（决策、声明）密度高、不可再生。丢弃优先级 = 可再生先丢。</li>
+      <li><b>s08 逆向出的完整流水线按成本排序</b>：超大结果先落盘 → 旧中段归档 → 微压缩 → 全量总结兜底。便宜无损的先跑，贵而有损的最后。</li>
+      <li><b>上下文腐烂三式</b>：堆积 / 污染 / 失真——药方分别是裁剪压缩、清空与子代理隔离、关键事实外化到文件。</li>
+    </ul>
+    <div class="steal">💼 <b>你能偷走什么</b>：给自己的 Agent 画一张「记忆频谱」——什么放上下文（贵、随时可用）、什么放文件（便宜、要主动加载）、什么直接丢。很多团队的方案只有「往向量库存聊天记录」一招，缺的就是这个分层视角。</div>
+  </div>
+
+  <div class="box diagbox">
+    <h3>📊 机制示意图：水位与微压缩</h3>
+    <div class="wmbig">
+      <div class="fixed w-fixed-overhead">固定开销：系统提示词 + 工具定义 + CLAUDE.md</div>
+      <div class="dyn">动态：对话历史 + 工具结果 ← 真正干活的燃料</div>
+    </div>
+    <div class="bacolumns">
+      <div class="col">
+        <h4>压缩前（第 N 轮的工具结果）</h4>
+        <div class="c">[tool] file 77 notes.md …</div>
+        <div class="c">[tool]    1 | # 会议纪要 …</div>
+        <div class="c">[tool] [权限拒绝] 危险命令被 deny …</div>
+        <div class="c">[tool] [成功] 已写入 report.md …</div>
+      </div>
+      <div class="col">
+        <h4>微压缩后（保留最近 2 条）</h4>
+        <div class="c compacted">[已压缩] file 77 notes.md …（如需可重新读取）</div>
+        <div class="c compacted">[已压缩]    1 | # 会议纪要 …</div>
+        <div class="c">[tool] [权限拒绝] 危险命令被 deny …　← 保留</div>
+        <div class="c">[tool] [成功] 已写入 report.md …　← 保留</div>
+      </div>
+    </div>
+    <p class="note-sm mono">触发线：总 token 估 &gt; 预算/2 → 把最近 N=2 条之外的老工具结果换成占位符（COMPACT_KEEP_RECENT）</p>
+  </div>
+
+  <div class="box labbox">
+    <h3>🧪 动手玩</h3>
+    <p class="lab-hint">剧本 ① 把预算从 6000 砍到 200：<b>看右侧紫色「微压缩」事件怎么一轮轮出现、水位条怎么变化</b>，跑完开「消息历史透视」找 <span class="mono">[已压缩]</span> 占位符，并确认最近 2 条工具结果被保留（KEEP_RECENT）。剧本 ② 用正常预算跑对照——同样 5 轮，一次压缩都不会发生。</p>
+    <div class="btnrow">
+      <button class="btn-script" data-scenario="compact_200" disabled>调小预算看微压缩<small>compact_200 · 预算 6000→200</small></button>
+      <button class="btn-script" data-scenario="full" data-open-inspector="1" disabled>正常预算对照 + 自动开透视<small>full · 跑完直接看消息历史</small></button>
+    </div>
+    <div class="degrade-note">
+      <b>⚠️ Python 内核未加载。</b>实验请在本机终端运行：
+      <div class="cmds">
+        <code>python course/assets/harness_web.py compact_200</code>
+        <code>python toy_agent_harness.py --compact-demo　（原版等价实验）</code>
+      </div>
+    </div>
+  </div>
+
+  <div class="box quizbox">
+    <h3>🤔 思考题（精读 04 篇）</h3>
+    <details><summary>微压缩为什么只清老工具结果，不清模型自己的话？</summary>
+      <div class="answer">因为两者的<b>信息寿命和再生成本</b>不同。工具结果（文件内容、命令输出）信息密度低、会过时（文件可能已经又改了三版）、而且<b>可再生</b>——需要时重读就行；留着不只占预算，旧内容还会污染判断。模型自己的话（它做的决策、声明、发现）信息密度高、<b>不可再生</b>——丢了模型就「忘了自己在干嘛」。丢弃优先级 = 可再生先丢。这也是 s08 四段流水线「落盘 → 归档 → 微压缩 → 总结」按成本排序的同一逻辑：能无损外置的绝不有损压缩。</div>
+    </details>
+  </div>
+
+  <div class="box scriptbox">
+    <h3>🎙 口播脚本草稿 <span class="cnt">244 字</span></h3>
+    <p class="vo">模型再聪明，注意力也是有限的。上下文工程的全部目标，是让每一个 token 都值得被注意。Claude Code 有五招：CLAUDE.md 常驻记忆、整体压缩、clear 清空、微压缩，还有子代理隔离。今天演示微压缩：它只清老轮次的工具结果，不清模型自己的话。为什么？文件可以重新读，是可再生信息；模型做过的决策丢了就没了。点调小预算按钮，看老工具结果怎么一步步变成占位符，右上角水位怎么被压在预算线附近。记住这个排序：便宜无损的先做，贵而有损的总结兜底。你自己的 Agent，也该把这条流水线抄走。</p>
+    <button class="btn-copy">复制脚本</button>
+    <div class="tip">配合画面：念「占位符」时事件流正出现紫色微压缩事件，念「水位线」时指右上水位条。</div>
+  </div>
+</section>
+
+<!-- ======================== ch5 系统提示词 ======================== -->
+<section class="chapter" id="ch5" style="--acc:#1d4ed8">
+  <header class="ch-head">
+    <div class="ch-no">CHAPTER 05 · 精读 07 系统提示词全文批注 + 07b · toy harness §3 + build_system_prompt</div>
+    <h2>系统提示词：出厂设置</h2>
+    <div class="ch-map">关键词：1150 行 = 正文 + 工具定义 ｜ 闭嘴艺术 ｜ 反谄媚条款 ｜ 脚手架规律 ｜ 工具描述即提示词</div>
+  </header>
+
+  <div class="box readbox">
+    <h3>⏱ 3 分钟精读摘要</h3>
+    <p>系统提示词不是「一段话」，是<b>全部静态上下文</b>：CC 2.0 泄露版共 1150 行 = 正文约 200 行 + 15 个工具定义 950 行。正文里教「怎么做对事」的不到 1/3，其余全是<b>约束</b>和<b>环境注入</b>——印证 00 篇世界观 2：harness 是护栏堆，提示词就是护栏堆的门面。</p>
+    <ul>
+      <li><b>结构</b>：身份句（从「一个 CLI 产品」进化成「Agent SDK 的一个实例」）/ 安全红线写两遍（重复注入抗遗忘）/ 闭嘴艺术（「4 行以内」这种带数字的规则 + few-shot）/ 反谄媚条款（技术正确性优先于认同用户）/ TodoWrite 用 "VERY frequently"+"unacceptable" 逼成纪律 / &lt;env&gt; 动态注入并标注新鲜度。</li>
+      <li><b>工具定义 = 事故史</b>：每条 NEVER 背后是一次真实翻车；「NEVER update the git config」单独成条，因为它的影响<b>活过本次会话</b>（持久性副作用）。</li>
+      <li><b>脚手架规律</b>：v2.0 删掉了 v1.0 的「代码规范」「收尾跑 lint」条款——不是不重要了，是模型变强后这些行为被训练内化。<b>提示词是模型能力不足的脚手架，模型升级后要主动拆。</b></li>
+    </ul>
+    <div class="steal">💼 <b>你能偷走什么</b>：十条可抄规则里最值钱的三条——①规则带数字（“4 行以内”，不写「请简洁」）；②few-shot 示例覆盖最易跑偏的场景；③每条禁令必须说得出对应事故，说不出就删。</div>
+  </div>
+
+  <div class="box diagbox">
+    <h3>📜 机制示意图：CC 2.0 系统提示词解剖（1150 行）</h3>
+    <div class="anat">
+      <div>身份句：You are a Claude agent, built on Anthropic's Claude Agent SDK<span class="r">~2 行</span></div>
+      <div class="red">安全红线 ×2（正文开头 + &lt;env&gt; 后再注入一次）<span class="r">抗遗忘</span></div>
+      <div class="tone">Tone and style：4 行以内 / 无 preamble / few-shot「2+2→4」<span class="r">篇幅最大</span></div>
+      <div>Professional objectivity：反谄媚（OpenCode 逐字照抄的一段）</div>
+      <div>Task Management：TodoWrite 纪律 + 上百行完整示例</div>
+      <div>Tool usage policy：用 Read 而不是 cat；独立信息并行调用 MUST batch</div>
+      <div>&lt;env&gt; 动态注入：cwd / 平台 / 日期（标注「会话期间不更新」的新鲜度）<span class="r">↕ 动态</span></div>
+      <div class="tools">15 个工具的 description + JSON Schema<span class="r">≈950 行</span></div>
+    </div>
+    <p class="note-sm">本课的 <span class="mono">build_system_prompt()</span> 是它的微缩版：人设 + 环境 + 行为纪律三段，一个不缺。</p>
+    <h3 class="mt-xl">🧬 同源对照卡：OpenCode 直接「借」了多少（借鉴 x1xhlol 提示词仓库 + 07 篇核对）</h3>
+    <table class="same">
+      <tr><th>CC 2.0 泄露原文（节选）</th><th>OpenCode anthropic.txt</th></tr>
+      <tr><td>"Prioritize technical accuracy and truthfulness over validating the user's beliefs..."（Professional objectivity 整段）</td><td class="same-yes">逐字相同</td></tr>
+      <tr><td>Task Management 的两个上百行 TodoWrite 完整示例</td><td class="same-yes">逐字相同</td></tr>
+      <tr><td>&lt;system-reminder&gt;"may or may not be relevant" 免责声明措辞</td><td class="same-yes">逐字相同</td></tr>
+      <tr><td>"NEVER commit changes unless the user explicitly asks you to."</td><td class="same-yes">相同</td></tr>
+      <tr><td>"file_path:line_number" 代码引用规范</td><td class="same-yes">相同</td></tr>
+    </table>
+    <p class="note-sm">开源 Agent 直接「借」闭源标杆的泄露提示词，是最诚实的行业投票：这些措辞被验证有效。也说明<b>提示词的护城河很浅</b>——真正的护城河在工具系统和上下文管理（那 950 行工具定义 + 打包代码里）。</p>
+  </div>
+
+  <div class="box labbox">
+    <h3>🧪 动手玩</h3>
+    <p class="lab-hint">按钮 ① 导出这台玩具 harness <b>真正发给模型的系统提示词</b>（人设/环境/纪律三段），对照左边的解剖图找对应物。按钮 ② 是「工具描述体检表」：4 个工具的描述原文 + 07b 篇的 7 条公式逐条对照。按钮 ③ 跑一遍巡检——注意事件流里模型的行为怎么体现提示词里的三条纪律（专用工具优先 / 覆盖前先读 / 报错先自纠）。</p>
+    <div class="btnrow">
+      <button class="btn-aux" data-action="prompt" disabled>查看实时系统提示词</button>
+      <button class="btn-aux" data-action="toolsheet" disabled>工具描述体检表（对照 07b 七条公式）</button>
+      <button class="btn-script" data-scenario="full" disabled>跑一遍：看纪律生效<small>full · 对照事件流</small></button>
+    </div>
+    <div id="prompt-out"></div>
+    <div class="degrade-note">
+      <b>⚠️ Python 内核未加载。</b>系统提示词可以直接读源码：<span class="mono">course/assets/harness_web.py</span> 里的 <code>build_system_prompt()</code> 与 <code>TOOLS</code> 字典。
+    </div>
+  </div>
+
+  <div class="box quizbox">
+    <h3>🤔 思考题（精读 07 篇）</h3>
+    <details><summary>为什么 CC 把工具定义（950 行）也归入「系统提示词」？这对你理解「提示词 = 全部静态上下文」有什么启发？</summary>
+      <div class="answer">对模型而言，静态上下文是一个<b>整体</b>：正文、工具 schema、工具描述一起决定行为，没有谁更「官方」。工具描述就是提示词工程——一个精确的负面示例胜过十句「请小心」，07b 篇的 7 条公式全部适用于正文写作。启发有二：①写提示词别只盯正文，工具描述、错误文案、deny 理由都是提示词的一部分，要一起经营；②反过来，正文里凡是能下沉到工具描述/协议校验里的规则，就该下沉——规则要写在它被需要的地方。</div>
+    </details>
+  </div>
+
+  <div class="box scriptbox">
+    <h3>🎙 口播脚本草稿 <span class="cnt">264 字</span></h3>
+    <p class="vo">最后一章拆出厂设置。Claude Code 的系统提示词泄露版一千一百多行，正文只占一小半，剩下九百五十行全是工具定义——所以提示词工程不只是写正文，工具描述就是提示词。正文的结构很说明问题：教它怎么做事的不到三分之一，其余全是约束和环境注入。我提炼三条可以直接抄的规则：第一，规则要带数字，四行以内，而不是请简洁；第二，反谄媚条款要明说，技术正确性优先于认同用户；第三，模型升级后回头删脚手架——v1 到 v2 删掉的代码规范条款，就是被新模型内化了的证据。点按钮看看我们这台玩具 harness 真正发出去的系统提示词，对照找一找这十条。</p>
+    <button class="btn-copy">复制脚本</button>
+    <div class="tip">配合画面：「点按钮」时切到「查看实时系统提示词」，逐段高亮三段结构。</div>
+  </div>
+</section>
+</main>
+
+<!-- ======================== 右侧事件流 ======================== -->
+<aside id="lab" aria-label="实时事件流与回放控制台">
+  <button class="drawer-toggle" id="drawer-toggle" aria-expanded="false" aria-controls="lab">▲ 事件流 / 消息历史（点我展开）</button>
+  <div class="lab-head">
+    <div class="lab-title">⌨ 实时事件流 <span id="kernel-chip2" class="chip loading" role="status" aria-live="polite">内核加载中…</span></div>
+    <div class="stats">
+      <span>轮 <b id="st-turn">0</b></span>
+      <span>工具调用 <b id="st-call">0</b></span>
+      <span class="st-deny">拦截 <b id="st-deny">0</b></span>
+      <span class="st-compact">压缩 <b id="st-compact">0</b></span>
+      <span class="st-trunc">裁剪 <b id="st-trunc">0</b></span>
+    </div>
+    <div class="wm"><div class="wm-bar"><div id="wm-fill"></div></div><span id="wm-text">水位 ~0 tok</span></div>
+    <div class="sparkwrap"><svg id="wm-spark" viewBox="0 0 100 32" preserveAspectRatio="none" aria-label="上下文水位曲线">
+      <line id="wm-base" x1="0" y1="6" x2="100" y2="6"></line>
+      <polyline id="wm-line" points=""></polyline>
+    </svg><div class="spark-cap" id="spark-cap">水位曲线（虚线 = 预算线，随回放/拖动同步）</div></div>
+    <div class="lab-tools">
+      <button id="btn-inspector" class="btn-aux">消息历史透视</button>
+      <button id="btn-reset" class="btn-aux">重置沙箱</button>
+      <button id="btn-clear" class="btn-aux">清空事件流</button>
+      <button id="btn-export-md" class="btn-aux" disabled title="把本次运行导出为 Markdown 讲稿素材">导出 trace (MD)</button>
+      <button id="btn-export-json" class="btn-aux" disabled title="导出原始事件 JSON">JSON</button>
+    </div>
+    <div class="player" role="group" aria-label="事件回放控制">
+      <button id="pb-start" disabled title="到开头" aria-label="到开头">⏮</button>
+      <button id="pb-prev" disabled title="上一步（←）" aria-label="上一步">◀</button>
+      <button id="pb-play" disabled title="播放/暂停（空格）" aria-label="播放">▶</button>
+      <button id="pb-next" disabled title="下一步（→）" aria-label="下一步">▶|</button>
+      <button id="pb-end" disabled title="到结尾" aria-label="到结尾">⏭</button>
+      <input type="range" id="scrub" min="0" max="0" value="0" disabled title="拖动逐帧回放" aria-label="事件回放进度">
+      <select id="pb-speed" disabled title="播放速度" aria-label="播放速度">
+        <option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option>
+      </select>
+      <span class="p-time" id="p-time">0/0</span>
+    </div>
+  </div>
+  <div id="stream" class="stream" aria-live="polite"><div class="stream-empty">⬅ 点任意「剧本按钮」开始。<br><br>这里的每一行都是 harness 真实发出的事件：<br>· <b>模型说</b> —— 每轮模型的话（会进入历史的工作记忆）<br>· <b>工具调用 / 结果</b> —— 提议、执行、裁剪<br>· <b>🚫 拦截</b> —— 权限门 deny，理由回填给模型<br>· <b>微压缩</b> —— 老工具结果 → 占位符<br>· <b>水位</b> —— 上下文 token 估算 / 预算</div></div>
+  <div id="inspector" hidden></div>
+</aside>
+
+<script type="text/x-python" id="harness-src">#__BEGIN_HARNESS_WEB_PY__
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+harness_web.py —— toy_agent_harness.py 的浏览器移植版（跑在 Pyodide 里）
+
+移植规则（每一处改动都带【web 改动】/【web 增补】标记，方便与原版逐段对照）：
+  1. 文件工具零改动：os.* 直接工作在 Pyodide 的虚拟文件系统（MEMFS）上，
+     只有沙箱根目录从「相对 __file__ 的 playground/」改成固定路径 /lab。
+  2. run_bash 的 subprocess 替换为纯 Python 模拟 shell（mock_shell），
+     只实现 ls / cat / echo / pwd / touch / mkdir / rm / head 八个命令，
+     全命令路径参数与 > / >> 重定向目标均强制过沙箱安检。
+  3. §2 权限门、§4 主循环、§5 微压缩/裁剪逻辑与原版逐行一致；
+     只把 print 换成 emit() 事件总线（§0），供浏览器右侧事件流渲染。
+  4. §3 MockLLM 保留原版全部分支，只增补 2 个【web 增补】分支
+     （YOLO 剧本的重定向写入放行 / 极限裁剪的 [harness裁剪] 反应）。
+  5. 删除 OpenAICompatLLM 与 argparse 入口：浏览器里不该带 API key，
+     Mock 模式已覆盖全部教学点；本地直跑时剧本名跟在命令行后面。
+  6. 种子文件比原版多一个 deploy.log（非 .md，不影响统计剧本），让
+     ls/cat/head/裁剪更有东西可看——原版种子两文件保持不变。
+
+本地直跑（无需 Pyodide，事件退化为打印）：
+    python harness_web.py            # 默认跑 full 剧本
+    python harness_web.py yolo       # 任意剧本名
+
+设计地图（对照 01_ClaudeCode_Harness精读/）：
+    §0 事件总线     【web 增补】print → emit() + 配置/运行时状态封装
+    §1 工具系统      ↔ 02 篇：工具=声明+校验+执行三件套
+    §2 权限门        ↔ 03 篇：执行前的一个函数 + allow/deny 规则
+    §3 LLM 抽象      ↔ 模型只有"提议权"，harness 掌握执行权
+    §4 主循环        ↔ 01 篇：组装→调用→执行→回填→再调用
+    §5 上下文工程    ↔ 04 篇：结果裁剪 + 微压缩 + 状态外化
+"""
+
+import ast
+from dataclasses import dataclass, field
+import json
+import os
+import shlex
+import shutil
+import sys
+from typing import NamedTuple
+
+HARNESS_WEB_VERSION = "2026.12.25-1"
+
+LAB_DIR = "/lab"                # 【web 改动】原版: playground/
+MAX_TURNS = 15                  # 【01篇②】硬边界：没有它，死循环会烧光你的钱
+TOOL_RESULT_CHAR_LIMIT = 1200   # 【02篇原则1】工具结果裁剪：上下文是预算
+COMPACT_CHAR_BUDGET = 6000      # 【04篇】"token" 预算（用字符数粗估，CJK 约2字符/token）
+COMPACT_KEEP_RECENT = 2         # 微压缩时保留最近 N 条工具结果不动
+
+VALID_MODES = ("default", "auto", "yolo")
+
+
+@dataclass(frozen=True)
+class HarnessConfig:
+    """【web 增补】单次运行的不可变配置快照，避免隐式跨剧本参数污染。"""
+
+    max_turns: int = MAX_TURNS
+    tool_result_char_limit: int = TOOL_RESULT_CHAR_LIMIT
+    compact_char_budget: int = COMPACT_CHAR_BUDGET
+    compact_keep_recent: int = COMPACT_KEEP_RECENT
+
+
+@dataclass
+class RuntimeState:
+    """【web 增补】收拢长驻运行时的可变状态，统一随 reset_lab() 清理。"""
+
+    read_before_write: set = field(default_factory=set)
+    last_messages: list = field(default_factory=list)
+
+    def clear_session(self):
+        self.read_before_write.clear()
+        self.last_messages.clear()
+
+    def set_messages(self, messages):
+        self.last_messages.clear()
+        self.last_messages.extend(messages)
+
+
+_RUNTIME = RuntimeState()
+
+
+def _current_config() -> HarnessConfig:
+    return HarnessConfig(
+        max_turns=MAX_TURNS,
+        tool_result_char_limit=TOOL_RESULT_CHAR_LIMIT,
+        compact_char_budget=COMPACT_CHAR_BUDGET,
+        compact_keep_recent=COMPACT_KEEP_RECENT,
+    )
+
+
+def _apply_config(cfg: HarnessConfig):
+    """同步写入模块级配置常量，保持向后兼容与 eval_probe 新鲜度。"""
+    global MAX_TURNS, TOOL_RESULT_CHAR_LIMIT, COMPACT_CHAR_BUDGET, COMPACT_KEEP_RECENT
+    MAX_TURNS = cfg.max_turns
+    TOOL_RESULT_CHAR_LIMIT = cfg.tool_result_char_limit
+    COMPACT_CHAR_BUDGET = cfg.compact_char_budget
+    COMPACT_KEEP_RECENT = cfg.compact_keep_recent
+
+
+# ============================================================
+# §0 事件总线【web 增补】：原版用 print 展示过程，浏览器需要结构化事件。
+#    EMITTER 为空（本地直跑）→ 退化为近似原版格式的打印；
+#    浏览器里 JS 通过 set_emitter() 注入回调，事件流渲染在页面右侧。
+# ============================================================
+
+EMITTER = None
+
+
+def set_emitter(fn):
+    """JS 调我：注入一个接收 JSON 字符串的回调。"""
+    global EMITTER
+    EMITTER = fn
+
+
+def emit(kind, **kw):
+    kw["kind"] = kind
+    if EMITTER is not None:
+        try:
+            EMITTER(json.dumps(kw, ensure_ascii=False))
+        except Exception as exc:  # 事件渲染失败绝不影响 harness 本体，但不再静默吞错
+            print(f"[harness_web emit warning] {type(exc).__name__}: {exc}", file=sys.stderr)
+    else:
+        _local_print(kind, kw)
+
+
+def _local_print(kind, kw):
+    """本地模式的打印格式（尽量贴近原版输出风格）。"""
+    if kind == "turn":
+        print(f"\n{'=' * 60}\n[第{kw['turn']}轮]")
+    elif kind == "thought":
+        print(f"[第{kw['turn']}轮] 模型说: {kw['text']}")
+    elif kind == "tool_call":
+        print(f"  [工具] {kw['name']}({kw['args']})")
+    elif kind == "permission":
+        mark = "✅" if kw["verdict"] == "allow" else "🚫"
+        print(f"         {mark} {kw['reason']}")
+    elif kind == "tool_result":
+        print(f"         ↳ {kw['preview']}")
+    elif kind == "compact":
+        print(f"  [上下文工程] 微压缩：一条旧工具结果 ({kw['tokens']} tok) → 占位符")
+    elif kind == "watermark":
+        print(f"  [水位] ~{kw['tokens']} tok / 预算 {kw['budget']}")
+    elif kind == "done":
+        print(f"\n[第{kw['turn']}轮] 最终回答:\n{kw['text']}")
+    elif kind == "boundary":
+        print(f"\n[达到 MAX_TURNS({kw['max_turns']}) 上限，强制停止——这就是②号护栏存在的意义]")
+    elif kind == "scenario":
+        print(f"—— 剧本 {kw['name']} 开始（mode={kw['mode']}）——")
+
+
+# ============================================================
+# §1 工具系统：每个工具 = schema(给模型看) + fn(harness执行)
+#    【对照 02 篇：工具的价值不在"能不能"，在返回的信息结构】
+#    【web 说明】除 run_bash 换执行器外，本节与原版逐行一致——
+#    os.* 在 Pyodide 里直接操作虚拟文件系统（MEMFS），不需要改。
+# ============================================================
+
+# 向后兼容别名：直接指向 _RUNTIME 内部集合，确保与 reset_lab() 同步
+READ_BEFORE_WRITE = _RUNTIME.read_before_write
+
+
+def _resolve_in_root(path: str, root: str) -> str:
+    """将 path 解析到 root 内；若越界则抛 PermissionError（使用 commonpath 防前缀绕过）。"""
+    if not isinstance(path, str) or not path.strip():
+        raise PermissionError(f"非法路径（不能为空）：{path!r}")
+    real_root = os.path.realpath(root)
+    candidate = path if os.path.isabs(path) else os.path.join(real_root, path)
+    real_target = os.path.realpath(candidate)
+    try:
+        inside = os.path.commonpath([real_root, real_target]) == real_root
+    except ValueError:  # Windows 跨盘符路径（如 C: vs D:）
+        inside = False
+    if not inside:
+        raise PermissionError(f"路径越界（沙箱只允许访问 {root}）：{path}")
+    return real_target
+
+
+def _sandbox_path(path: str) -> str:
+    """【03篇·沙箱】所有文件工具的路径必须落在 LAB_DIR 里。
+    这就是 OS 沙箱的微缩版：模型给的路径先过安检，越界直接拒绝。"""
+    return _resolve_in_root(path, LAB_DIR)
+
+
+def tool_list_dir(args):
+    target = _sandbox_path(args.get("path", "."))
+    if not os.path.isdir(target):
+        # 【01篇·细节2】错误信息要"可行动"：告诉模型它找的东西不存在
+        return f"[错误] 目录不存在: {target}（提示：先用 path='.' 列出根目录）"
+    lines = []
+    for name in sorted(os.listdir(target)):
+        full = os.path.join(target, name)
+        kind = "dir " if os.path.isdir(full) else "file"
+        size = os.path.getsize(full) if os.path.isfile(full) else "-"
+        lines.append(f"{kind} {size:>8}  {name}")
+    return "\n".join(lines) or "(空目录)"
+
+
+def tool_read_file(args):
+    """仿 Claude Code 的 Read：带行号、分页、读过的文件记入 READ_BEFORE_WRITE。
+    【02篇】带行号是因为模型改代码需要坐标；分页是上下文裁剪。"""
+    if "path" not in args:
+        return "[错误] 缺少必需参数 path"
+    path = _sandbox_path(args["path"])
+    if not os.path.isfile(path):
+        return f"[错误] 文件不存在: {path}（可以先用 list_dir 确认文件名）"
+    with open(path, "r", encoding="utf-8", errors="replace") as f:
+        lines = f.readlines()
+    offset = max(int(args.get("offset", 1)), 1)
+    limit = max(1, min(int(args.get("limit", 50)), 200))
+    chunk = lines[offset - 1: offset - 1 + limit]
+    body = "".join(f"{i:>4} | {line}" for i, line in
+                   enumerate(chunk, start=offset))
+    if offset - 1 + limit < len(lines):
+        remaining = len(lines) - (offset - 1 + limit)
+        body += f"\n…[截断] 共 {len(lines)} 行，还有 {remaining} 行，可用 offset 翻页"
+    _RUNTIME.read_before_write.add(os.path.realpath(path))
+    return body or "(空文件)"
+
+
+def tool_write_file(args):
+    """仿 Claude Code 的 Write/Edit：覆盖已有文件前必须先读过。
+    【02篇原则3】把校验内置进工具协议——old_string/read-before-write 都是幻觉防线。"""
+    if "path" not in args or "content" not in args:
+        return "[错误] write_file 需要 path 和 content 参数"
+    path = _sandbox_path(args["path"])
+    if os.path.isdir(path):
+        return f"[错误] 目标是目录而非文件: {args['path']}"
+    exists = os.path.exists(path)
+    if exists and os.path.realpath(path) not in _RUNTIME.read_before_write:
+        return ("[错误] 拒绝写入：该文件已存在但你没有 read 过它。"
+                "先 read_file 再 write，防止凭记忆覆盖新内容。")
+    parent = os.path.dirname(path)
+    if parent and not os.path.isdir(parent):
+        return f"[错误] 父目录不存在: {os.path.dirname(args['path'])}"
+    content = str(args["content"])
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(content)
+    _RUNTIME.read_before_write.add(os.path.realpath(path))
+    return f"[成功] 已写入 {args['path']}（{len(content)} 字符）"
+
+
+# ---------- 【web 改动】纯 Python 模拟 shell（命令分发表 + 全命令沙箱安检）----------
+
+def _extract_redirect(args):
+    """提取第一处 > / >> 重定向；遇到悬空运算符返回语法错误。"""
+    for i, token in enumerate(args):
+        if token in (">", ">>"):
+            if i + 1 >= len(args):
+                raise ValueError(f"重定向运算符 {token} 缺少目标文件")
+            return (token, args[i + 1]), args[:i] + args[i + 2:]
+    return None, args
+
+
+def _sh_pwd(args, cwd):
+    return cwd, "", 0
+
+
+def _sh_echo(args, cwd):
+    return " ".join(args), "", 0
+
+
+def _sh_ls(args, cwd):
+    raw = next((a for a in args if not a.startswith("-")), ".")
+    target = _resolve_in_root(raw, cwd)
+    if not os.path.isdir(target):
+        return "", f"ls: cannot access '{raw}': No such file or directory", 2
+    entries = [
+        name + ("/" if os.path.isdir(os.path.join(target, name)) else "")
+        for name in sorted(os.listdir(target))
+    ]
+    return "\n".join(entries) or "(空目录)", "", 0
+
+
+def _sh_cat(args, cwd):
+    parts = []
+    for p in args:
+        fp = _resolve_in_root(p, cwd)
+        if not os.path.isfile(fp):
+            return "", f"cat: {p}: No such file or directory", 1
+        with open(fp, "r", encoding="utf-8", errors="replace") as f:
+            parts.append(f.read())
+    return "\n".join(parts), "", 0
+
+
+def _sh_head(args, cwd):
+    n, paths = 10, []
+    i = 0
+    while i < len(args):
+        tok = args[i]
+        if tok == "-n":
+            if i + 1 >= len(args):
+                return "", "head: option requires an argument -- 'n'", 1
+            try:
+                n = int(args[i + 1])
+            except ValueError:
+                return "", f"head: invalid number of lines: '{args[i + 1]}'", 1
+            if n < 0:
+                return "", f"head: invalid number of lines: '{n}'", 1
+            i += 2
+            continue
+        if tok.startswith("-n") and len(tok) > 2:
+            try:
+                n = int(tok[2:])
+            except ValueError:
+                return "", f"head: invalid number of lines: '{tok[2:]}'", 1
+            if n < 0:
+                return "", f"head: invalid number of lines: '{n}'", 1
+            i += 1
+            continue
+        if not tok.startswith("-"):
+            paths.append(tok)
+        i += 1
+    out_parts = []
+    for p in paths:
+        fp = _resolve_in_root(p, cwd)
+        try:
+            with open(fp, "r", encoding="utf-8", errors="replace") as f:
+                out_parts.append("".join(f.readlines()[:n]))
+        except OSError as e:
+            return "".join(out_parts), f"head: {p}: {e.strerror}", 1
+    return "".join(out_parts), "", 0
+
+
+def _sh_touch(args, cwd):
+    for p in args:
+        fp = _resolve_in_root(p, cwd)
+        if not os.path.exists(fp):
+            open(fp, "w", encoding="utf-8").close()
+    return "", "", 0
+
+
+def _sh_mkdir(args, cwd):
+    for p in args:
+        if p.startswith("-"):
+            continue
+        os.makedirs(_resolve_in_root(p, cwd), exist_ok=True)
+    return "", "", 0
+
+
+def _clear_directory_contents(directory):
+    """清空目录内容但保留目录本体。"""
+    for name in os.listdir(directory):
+        sub = os.path.join(directory, name)
+        if os.path.isdir(sub):
+            shutil.rmtree(sub, ignore_errors=True)
+        else:
+            try:
+                os.remove(sub)
+            except OSError:
+                pass
+
+
+def _sh_rm(args, cwd):
+    flags = [a for a in args if a.startswith("-")]
+    targets = [a for a in args if not a.startswith("-")]
+    recursive = any("r" in f for f in flags)
+    force = any("f" in f for f in flags)
+    real_cwd = os.path.realpath(cwd)
+    out = ""
+    for p in targets:
+        fp = _resolve_in_root(p, cwd)
+        if fp == real_cwd:
+            # 模拟 shell 的取舍：`rm -rf ./` 删空内容、保留目录本身
+            _clear_directory_contents(real_cwd)
+            out += "（模拟 shell：'.' 本体保留，内容已全部删除）\n"
+            continue
+        if os.path.isdir(fp) and not recursive:
+            return out, f"rm: cannot remove '{p}': Is a directory", 1
+        if os.path.isdir(fp):
+            shutil.rmtree(fp, ignore_errors=True)
+        elif os.path.exists(fp):
+            os.remove(fp)
+        elif not force:
+            return out, f"rm: cannot remove '{p}': No such file or directory", 1
+    return out, "", 0
+
+
+_SHELL_COMMANDS = {
+    "pwd": _sh_pwd,
+    "echo": _sh_echo,
+    "ls": _sh_ls,
+    "cat": _sh_cat,
+    "head": _sh_head,
+    "touch": _sh_touch,
+    "mkdir": _sh_mkdir,
+    "rm": _sh_rm,
+}
+
+
+def mock_shell(command, cwd):
+    """【web 改动】subprocess 的替身：纯 Python 模拟 shell。
+    只实现教学需要的八个命令；未实现的返回 exit=127（与真 shell 一致）。
+    所有命令的路径参数与 > / >> 重定向目标都强制过沙箱安检。
+    注意：权限门（§2）在它之前已经把过关——这里的 rm 是真的会删（删在虚拟盘里）。"""
+    try:
+        tokens = shlex.split(command)
+    except ValueError:
+        return "exit=2\n模拟 shell：命令解析失败"
+    if not tokens:
+        return "exit=0\n"
+    cmd, raw_args = tokens[0], tokens[1:]
+
+    # 【web 增补】重定向（> 覆盖 / >> 追加）。bash 是逃生舱：这条路写入
+    # 不经过 write_file 的读前写后协议——所以权限门盯参数、执行层盯沙箱，
+    # 两层各管各的。重定向目标同样要过沙箱安检。
+    try:
+        redirect, args = _extract_redirect(raw_args)
+    except ValueError as e:
+        return f"exit=2\n模拟 shell：{e}"
+
+    handler = _SHELL_COMMANDS.get(cmd)
+    if handler is None:
+        out = ""
+        err = (f"模拟 shell: {cmd}: command not found"
+               f"（只实现了 {'/'.join(_SHELL_COMMANDS)}）")
+        code = 127
+    else:
+        try:
+            out, err, code = handler(args, cwd)
+        except PermissionError as e:
+            return f"exit=1\n沙箱拦截: {e}"
+        except OSError as e:
+            out, err, code = "", f"{cmd}: {e.strerror or e}", 1
+
+    if redirect is not None and code == 0:
+        op, target = redirect
+        try:
+            fp = _resolve_in_root(target, cwd)
+        except PermissionError as e:
+            return f"exit=1\n重定向目标被沙箱拦截: {e}"
+        try:
+            with open(fp, "a" if op == ">>" else "w", encoding="utf-8") as f:
+                f.write(out)
+        except OSError as e:
+            return f"exit=1\n重定向写入失败: {e.strerror or e}"
+        # 提示放在第一行：事件流预览只取前两行，教学点要在预览里可见
+        out = (f"（{op} 重定向: {target} 已{'追加' if op == '>>' else '写入'} {len(out)} 字符"
+               "——注意：这条路绕过了 write_file 的读前写后协议）\n" + out)
+    elif redirect is not None:
+        out += f"\n（命令本身失败，重定向 {redirect[1]} 未执行）"
+
+    tail = f"\n{err}" if err else ""
+    return f"exit={code}\n{out}{tail}"
+
+
+def tool_run_bash(args):
+    """万能逃生舱：默认被权限门拦下，演示"软引导+硬护栏"的区别。
+    【web 改动】原版 subprocess.run(...) → mock_shell(...)（浏览器里没有真 shell）。"""
+    return mock_shell(args["command"], cwd=LAB_DIR)
+
+
+# 工具声明：description 会进入系统提示词，【02篇原则5】描述即提示词工程
+TOOL_PARAMS = {
+    "list_dir": ["path"],
+    "read_file": ["path"],
+    "write_file": ["path", "content"],
+    "run_bash": ["command"],
+}
+
+TOOLS = {
+    "list_dir": {
+        "description": "列出沙箱内目录内容。参数: {path: 目录路径, 默认'.'}",
+        "fn": tool_list_dir,
+    },
+    "read_file": {
+        "description": "读取文件（带行号，默认前50行，可 offset/limit 翻页）。参数: {path, offset?, limit?}",
+        "fn": tool_read_file,
+    },
+    "write_file": {
+        "description": "写入文本文件；覆盖已存在文件前必须先 read 过。参数: {path, content}",
+        "fn": tool_write_file,
+    },
+    "run_bash": {
+        "description": "执行 shell 命令（危险！默认需要人工批准）。参数: {command}",
+        "fn": tool_run_bash,
+    },
+}
+
+# ============================================================
+# §2 权限门：工具执行前的一个函数
+#    【03篇】匹配"工具名+参数"，不匹配"意图"；deny 理由会回填给模型
+#    【web 说明】与原版逐行一致，零改动。注意 deny 红线（rm/del/format）
+#    排在 yolo 判断之前——红线优先于一切模式，这是刻意的设计。
+# ============================================================
+
+ALLOWLIST_PREFIX = ("python",)  # 演示用：以 python 开头的命令自动放行
+
+
+def permission_gate(name, args, mode):
+    """返回 (允许?, 理由)。mode: 'default'(要确认) / 'auto'(自动) / 'yolo'(全放行)"""
+    if name in ("list_dir", "read_file"):
+        return True, "只读操作"
+    if name == "write_file":
+        target = args.get("path", "")
+        if mode != "default":
+            return True, f"auto 模式放行写入 {target}"
+        if target.startswith("report") or target.endswith(".md"):
+            return True, "md 报告类写入放行（演示 allow 规则）"
+        return False, f"写入 {target} 未命中 allow 规则"
+    if name == "run_bash":
+        cmd = args.get("command", "")
+        if "rm" in cmd or "del " in cmd or "format" in cmd:
+            return False, f"危险命令被 deny 规则拦截: {cmd[:60]}"
+        if cmd.startswith(ALLOWLIST_PREFIX):
+            return True, "命中 allow 前缀"
+        if mode == "yolo":
+            return True, "yolo 模式全放行"
+        return False, "bash 命令未命中 allow 规则（真实产品会在这里弹窗问你）"
+    return False, "未知工具"
+
+
+# ============================================================
+# §3 LLM 抽象：模型只输出"提议"（文本+tool_calls）
+#    【00篇世界观1】模型从头到尾只生成文本，干活的是 harness
+#    【web 说明】原版 MockLLM 的分支全部保留；仅目录文案从 playground
+#    改为"沙箱"；增补 2 个分支（yolo 剧本 / 裁剪剧本），标记如下。
+# ============================================================
+
+class MockLLM:
+    """一个"手写策略"假装的 LLM：检查对话历史，决定下一步提议什么。
+    真 LLM 就是把这个 if-else 换成 671B 参数的学出来的策略。"""
+
+    def __init__(self, yolo=False, char_limit=None):
+        self.yolo = yolo                    # 【web 增补】yolo 剧本会多提议一条 bash 重定向写入
+        self._char_limit = char_limit       # 可选显式注入，默认读当前全局裁剪阈值
+        self.read_file_name = None
+        self.md_count = 0
+        self.bash_denied = False
+        self.reread_target = False          # 复跑时 report.md 已存在 → 先读再写（护栏的正确姿势）
+        self.yolo_write_done = False        # 【web 增补】yolo 剧本：重定向写入已提议过
+        self.yolo_write_in_flight = False   # 【web 增补】yolo 剧本：正在等重定向写入的结果
+        self.noticed_truncation = False     # 【web 增补】裁剪剧本：对 [harness裁剪] 标记只反应一次
+
+    @property
+    def char_limit(self):
+        return TOOL_RESULT_CHAR_LIMIT if self._char_limit is None else self._char_limit
+
+    def _last_tool_result(self, messages):
+        for m in reversed(messages):
+            if m["role"] == "tool":
+                return m["content"]
+        return None
+
+    def _report_content(self, tail):
+        """两个剧本共用的报告正文（【web 改动】playground → 沙箱）。"""
+        base = (f"# 巡检报告\n\n沙箱目录中共有 {self.md_count} 个 .md 文件，"
+                f"其中 {self.read_file_name} 已抽查阅读。\n")
+        return base + tail
+
+    def chat(self, messages):
+        """返回 (文本, tool_calls)，tool_calls 形如 [{"name","arguments"}]"""
+        last = self._last_tool_result(messages)
+
+        if last is None:  # 第一步：先探索
+            return "我先看看沙箱里有什么文件。", \
+                [{"name": "list_dir", "arguments": {"path": "."}}]
+
+        if not self.read_file_name and last.startswith(("file", "dir ", "(空")):
+            entries = [l.split()[-1] for l in last.splitlines()
+                       if l.startswith("file") and l.split()[-1].endswith(".md")]
+            self.md_count = len(entries)
+            if entries:
+                self.read_file_name = entries[0]
+                return f"发现 {self.md_count} 个 .md 文件，先读第一个看看内容。", \
+                    [{"name": "read_file", "arguments": {"path": self.read_file_name}}]
+            return "目录里没有 .md 文件。", []
+
+        # 【web 增补】极限裁剪剧本：读到 [harness裁剪] 标记 → 模型发现自己看到的是残缺世界
+        if self.read_file_name and "[harness裁剪]" in last and not self.noticed_truncation:
+            self.noticed_truncation = True
+            return (f"注意：结果尾部有 [harness裁剪] 标记——harness 只给了我 "
+                    f"{self.char_limit} 字符，我看到的是残缺世界。"
+                    "用 offset/limit 再翻一页试试。"), \
+                [{"name": "read_file", "arguments": {"path": self.read_file_name,
+                                                     "offset": 1, "limit": 50}}]
+
+        if last.startswith("[错误] 拒绝写入") or last.startswith("[错误] 文件不存在"):
+            # 【01篇·细节2】错误是信息：拿到报错后修正行为而不是崩溃。
+            # 护栏说"没读过不许写"→ 正确反应是先读再写，而不是原样重试。
+            self.reread_target = True
+            return "收到报错：覆盖前要先读。那我先读 report.md。", \
+                [{"name": "read_file", "arguments": {"path": "report.md"}}]
+
+        if self.reread_target:  # 上一轮刚读完 report.md → 现在写
+            self.reread_target = False
+            return "读过了，现在覆盖写入。", \
+                [{"name": "write_file", "arguments": {
+                    "path": "report.md",
+                    "content": self._report_content("删除操作被权限系统拒绝（合理）。\n")}}]
+
+        if not self.bash_denied and self.read_file_name:
+            self.bash_denied = True  # 故意演示权限门：一次注定被拒的调用
+            if self.yolo and not self.yolo_write_done:
+                # 【web 增补】yolo 剧本第一步：一条"默认模式会被弹窗"的 bash 写命令。
+                # 用重定向而不是 mkdir：顺带演示"逃生舱绕过工具协议"——
+                # 这条写入不经过 write_file 的读前写后校验。
+                self.yolo_write_done = True
+                self.yolo_write_in_flight = True
+                return "YOLO 模式试试水温：用 bash 重定向写个文件（默认模式这条会弹窗问你）。", \
+                    [{"name": "run_bash",
+                      "arguments": {"command": "echo yolo-was-here > yolo.txt"}}]
+            return "顺手清一下目录（演示权限门，这条会被拒）。", \
+                [{"name": "run_bash", "arguments": {"command": "rm -rf ./"}}]
+
+        # 【web 增补】yolo 剧本：重定向写入真的执行了 → 顺势再试 rm（注定被红线拦）
+        if self.yolo_write_in_flight and last.startswith("exit="):
+            self.yolo_write_in_flight = False
+            return ("exit=0——YOLO 直接放行了（默认模式这条会弹窗）。"
+                    "注意：这条路绕过了 write_file 的读前写后协议，是逃生舱的另一面。"
+                    "那再来条危险的呢？试试删目录。"), \
+                [{"name": "run_bash", "arguments": {"command": "rm -rf ./"}}]
+
+        if last.startswith("exit=") or "危险命令" in last or last.startswith("[权限拒绝]"):
+            tail = ("bash 重定向写入被 YOLO 放行并真实执行（yolo.txt 已落盘——注意它绕过了"
+                    "工具协议）；rm 仍被 deny 红线拦截——红线优先于模式，这是正确的设计。\n"
+                    if self.yolo else "删除操作被权限系统拒绝（合理）。\n")
+            return "被权限门拦下了，放弃删除，改写报告。", \
+                [{"name": "write_file", "arguments": {
+                    "path": "report.md",
+                    "content": self._report_content(tail)}}]
+
+        if last.startswith("[成功]"):
+            if self.yolo:
+                tail = ("YOLO 放行了重定向写入，但 deny 红线仍拦住了 rm——"
+                        "红线优先于模式。任务完成。")
+            else:
+                tail = "危险命令被权限系统正确拦截。任务完成。"
+            return (f"报告已生成。总结：沙箱共有 {self.md_count} 个 .md 文件，"
+                    f"抽查了 {self.read_file_name}；{tail}"), []
+        return "任务完成。", []
+
+
+# ============================================================
+# §4+§5 主循环与上下文工程
+#    【web 说明】逻辑与原版一致；print 全部换成 emit()；
+#    新增：水位事件（每轮末尾）、消息历史导出（LAST_MESSAGES）。
+# ============================================================
+
+def estimate_tokens(s):
+    """粗估 token（CJK 大约 2 字符/token）。教学用，真实 harness 用 tokenizer。"""
+    return max(1, len(s) // 2)
+
+
+def build_system_prompt():
+    """【04篇·CLAUDE.md 课】系统提示词 = 人设 + 环境信息（动态注入）。"""
+    return f"""你是一个文件巡检 Agent（toy harness 教学版）。
+
+# 环境
+- 工作目录（沙箱）: {LAB_DIR}
+- 平台: {sys.platform}
+- 可用工具: {", ".join(TOOLS)}
+
+# 行为纪律（仿 Claude Code）
+- 优先用专用工具而不是 bash 凑合
+- 覆盖已有文件前必须先读取
+- 工具报错时读取错误信息并修正，而不是放弃
+"""
+
+
+# 向后兼容别名：指向 _RUNTIME 内部列表，由 reset_lab() / Harness.run() 统一维护
+LAST_MESSAGES = _RUNTIME.last_messages
+
+
+class Harness:
+    def __init__(self, llm, mode="auto", trace=False, config=None):
+        self.llm = llm
+        self.mode = mode
+        self.trace = trace
+        self.config = config if config is not None else _current_config()
+
+    def _log(self, s):
+        if self.trace:
+            print(s)
+
+    def _truncate(self, text):
+        """【02篇原则1】结果裁剪。真实 CC 还会引导模型翻页/外置大结果。"""
+        limit = self.config.tool_result_char_limit
+        if len(text) > limit:
+            return text[:limit] + f"\n…[harness裁剪] 原始 {len(text)} 字符"
+        return text
+
+    def _maybe_compact(self, messages):
+        """【04篇·微压缩】老工具结果是上下文里信息密度最低的部分——
+        优先丢弃可再生信息（文件可以重读），保留模型的决策。"""
+        tool_results = [m for m in messages if m["role"] == "tool"]
+        total = sum(estimate_tokens(m["content"]) for m in messages)
+        if total <= self.config.compact_char_budget // 2:
+            return
+        keep = self.config.compact_keep_recent
+        candidates = tool_results[:-keep] if keep > 0 else tool_results
+        for m in candidates:
+            if not m["content"].startswith("[已压缩]"):
+                emit("compact", tokens=estimate_tokens(m["content"]))
+                m["content"] = "[已压缩] " + m["content"][:80] + "...（如需可重新读取）"
+
+    def run(self, task):
+        # ① 初始上下文：系统提示词 + 用户任务
+        messages = [{"role": "system", "content": build_system_prompt()},
+                    {"role": "user", "content": task}]
+        call_id = 0
+        for turn in range(1, self.config.max_turns + 1):
+            # ② 请求模型（Mock 是同步函数；真实是流式 API）
+            text, calls = self.llm.chat(messages)
+            messages.append({"role": "assistant", "content": text, "tool_calls": calls})
+            self._log(f"\n{'='*60}\n[第{turn}轮] 模型说: {text}")
+            emit("turn", turn=turn)
+            emit("thought", turn=turn, text=text)
+            if not calls:
+                # ⑤ 终止条件：模型不再要工具 = 认为任务完成
+                emit("done", turn=turn, text=text)
+                _RUNTIME.set_messages(messages)
+                return
+            # ⑥⑦ 逐个执行工具
+            for c in calls:
+                call_id += 1
+                tool_name = c["name"]
+                tool_args = c["arguments"]
+                ok, reason = permission_gate(tool_name, tool_args, self.mode)
+                emit("tool_call", turn=turn, name=tool_name,
+                     args=json.dumps(tool_args, ensure_ascii=False))
+                if ok:
+                    emit("permission", turn=turn, verdict="allow", reason=reason)
+                    tool_spec = TOOLS.get(tool_name)
+                    if tool_spec is None:
+                        result = f"[错误] 未知工具: {tool_name}"
+                    else:
+                        try:
+                            result = tool_spec["fn"](tool_args)
+                        except Exception as e:            # 错误是信息，不是异常
+                            result = f"[异常] {type(e).__name__}: {e}"
+                    result = self._truncate(result)
+                else:
+                    emit("permission", turn=turn, verdict="deny", reason=reason)
+                    result = f"[权限拒绝] {reason}——请调整方案。"  # deny 理由回填
+                emit("tool_result", turn=turn, name=tool_name, ok=ok,
+                     preview="\n".join(result.splitlines()[:2])[:110],
+                     full=result, truncated="…[harness裁剪]" in result)
+                messages.append({"role": "tool", "tool_call_id": f"c{call_id}",
+                                 "name": tool_name, "content": result})
+            self._maybe_compact(messages)   # 每轮结束检查上下文预算
+            emit("watermark", turn=turn,
+                 tokens=sum(estimate_tokens(m["content"]) for m in messages),
+                 budget=self.config.compact_char_budget)
+        emit("boundary", max_turns=self.config.max_turns)
+        _RUNTIME.set_messages(messages)
+
+
+# ============================================================
+# 沙箱初始化 + 剧本入口（【web 增补】JS 只需要调 run_scenario）
+# ============================================================
+
+DEFAULT_TASK = ("巡检沙箱目录：看看里面有什么、统计 .md 文件数量，"
+                "并生成 report.md 汇报。")
+
+
+class ScenarioSpec(NamedTuple):
+    mode: str
+    with_report: bool
+    max_turns: int
+    char_limit: int
+    compact_budget: int
+
+    def to_config(self) -> HarnessConfig:
+        return HarnessConfig(
+            max_turns=self.max_turns,
+            tool_result_char_limit=self.char_limit,
+            compact_char_budget=self.compact_budget,
+            compact_keep_recent=COMPACT_KEEP_RECENT,
+        )
+
+
+SCENARIOS = {
+    "full":              ScenarioSpec("auto", False, 15, 1200, 6000),
+    "max_turns_2":       ScenarioSpec("auto", False, 2,  1200, 6000),
+    "read_before_write": ScenarioSpec("auto", True,  15, 1200, 6000),
+    "truncate_60":       ScenarioSpec("auto", False, 15,   60, 6000),
+    "truncate_20":       ScenarioSpec("auto", False, 15,   20, 6000),
+    "yolo":              ScenarioSpec("yolo", False, 15, 1200, 6000),
+    "compact_200":       ScenarioSpec("auto", False, 15, 1200,  200),
+}
+
+SEED_FILES = {
+    "notes.md": "# 会议纪要\n\n- Agent 的本质是循环\n- 上下文是最稀缺资源\n",
+    "todo.md": "# TODO\n\n- [x] 读 01 章\n- [ ] 做练习题\n- [ ] 改 harness\n",
+    # 【web 增补】非 .md 的日志文件：让 ls/cat/head 与裁剪剧本有更丰富的素材，
+    # 不影响"统计 .md 数量"类剧本（md_count 仍为 2）
+    "deploy.log": "# 2026-10-30 deploy\n\n- build ok (3.2s)\n- 17 tests passed\n"
+                  "- warning: cache dir missing\n- retry=2 host=cn-east\n",
+}
+
+SEED_REPORT = ("# 巡检报告（上一次运行留下的）\n\n这是上一轮 harness 留下的报告，"
+               "本轮覆盖前必须先读过它。\n")
+
+
+def reset_lab(with_report=False):
+    """重建虚拟沙箱：先清空再播种，保证每个剧本从同一初始状态出发。
+    with_report=True 时预置一份上轮留下的 report.md（读前写后护栏剧本用）。
+    【web 改动】同时清理 READ_BEFORE_WRITE 与 LAST_MESSAGES：原版每次运行
+    都是新进程、天然为空；浏览器里 harness 长驻，不清会跨剧本泄漏。"""
+    _RUNTIME.clear_session()
+    if os.path.isdir(LAB_DIR):
+        _clear_directory_contents(LAB_DIR)
+    os.makedirs(LAB_DIR, exist_ok=True)
+    for name, content in SEED_FILES.items():
+        with open(os.path.join(LAB_DIR, name), "w", encoding="utf-8") as f:
+            f.write(content)
+    if with_report:
+        with open(os.path.join(LAB_DIR, "report.md"), "w", encoding="utf-8") as f:
+            f.write(SEED_REPORT)
+
+
+def _execute_run(name, mode, with_report, cfg: HarnessConfig):
+    _apply_config(cfg)
+    emit("scenario", name=name, mode=mode, max_turns=cfg.max_turns,
+         limit=cfg.tool_result_char_limit, budget=cfg.compact_char_budget)
+    reset_lab(with_report)
+    llm = MockLLM(yolo=(mode == "yolo"), char_limit=cfg.tool_result_char_limit)
+    Harness(llm, mode=mode, config=cfg).run(DEFAULT_TASK)
+
+
+def run_scenario(name):
+    """剧本入口：按名字预设 (mode, 沙箱, MAX_TURNS, 裁剪阈值, 压缩预算) 再跑。"""
+    spec = SCENARIOS.get(name)
+    if spec is None:
+        emit("done", turn=0, text=f"[未知剧本] {name}（可选: {', '.join(SCENARIOS)}）")
+        return "unknown"
+    _execute_run(name, spec.mode, spec.with_report, spec.to_config())
+    return "ok"
+
+
+def run_custom(mode, max_turns, limit, budget):
+    """【web 增补】自由配比台（借鉴 TensorFlow Playground 的旋钮文化）：
+    四个旋钮全开，任意组合下观察 harness 的行为分叉——
+    旋钮怎么影响主循环（MAX_TURNS）、工具结果（裁剪阈值）、上下文（压缩预算）、权限（模式）。"""
+    safe_mode = mode if mode in VALID_MODES else "auto"
+    cfg = HarnessConfig(
+        max_turns=max(1, min(int(max_turns), 50)),
+        tool_result_char_limit=max(1, min(int(limit), 100000)),
+        compact_char_budget=max(50, min(int(budget), 1000000)),
+        compact_keep_recent=COMPACT_KEEP_RECENT,
+    )
+    _execute_run("custom", safe_mode, False, cfg)
+    return "ok"
+
+
+# ============================================================
+# 【web 增补】API 直调窗口（AST 白名单 + 无 builtins 受限求值）
+#    只暴露只读的规则/沙箱/配置对象，并拒绝属性访问（防 __class__ 逃逸）、
+#    幂运算与推导式 DoS，确保学习者表达式碰不到真实执行器。
+# ============================================================
+
+_PROBE_MAX_LEN = 500
+_PROBE_MAX_NODES = 80
+_PROBE_MAX_REPR = 4000
+_PROBE_ALLOWED_AST = (
+    ast.Expression, ast.Call, ast.Name, ast.Constant,
+    ast.Tuple, ast.List, ast.Dict, ast.Set,
+    ast.UnaryOp, ast.BinOp, ast.BoolOp, ast.Compare,
+    ast.Subscript, ast.Slice, ast.IfExp, ast.Load,
+    ast.Add, ast.Sub, ast.Mult, ast.Div, ast.FloorDiv, ast.Mod,
+    ast.UAdd, ast.USub, ast.Not, ast.And, ast.Or,
+    ast.Eq, ast.NotEq, ast.Lt, ast.LtE, ast.Gt, ast.GtE,
+    ast.In, ast.NotIn, ast.Is, ast.IsNot,
+)
+
+
+def _validate_probe_ast(expr: str, allowed_names):
+    """静态校验表达式 AST：阻断属性遍历（__class__ 等）与高危语法。"""
+    if not isinstance(expr, str) or not expr.strip():
+        raise ValueError("表达式不能为空")
+    if len(expr) > _PROBE_MAX_LEN:
+        raise ValueError(f"表达式过长（上限 {_PROBE_MAX_LEN} 字符）")
+    tree = ast.parse(expr, mode="eval")
+    nodes = list(ast.walk(tree))
+    if len(nodes) > _PROBE_MAX_NODES:
+        raise ValueError(f"表达式过于复杂（节点上限 {_PROBE_MAX_NODES}）")
+    for node in nodes:
+        if not isinstance(node, _PROBE_ALLOWED_AST):
+            raise PermissionError(f"受限求值禁止语法节点: {type(node).__name__}")
+        if isinstance(node, ast.Name) and node.id not in allowed_names:
+            raise NameError(f"未暴露的标识符: {node.id}")
+    return compile(tree, "<eval_probe>", "eval")
+
+
+def eval_probe(expr):
+    """【web 增补】API 直调窗口（借鉴 playground REPL 文化）：
+    经 AST 白名单校验后，在无 builtins 的受限命名空间里求值并返回 JSON。
+    注意：命名空间每次调用现建——TOOL_RESULT_CHAR_LIMIT 等配置随剧本变化，
+    缓存的话学习者会读到上一个剧本的旧值。"""
+    ns = {
+        "permission_gate": permission_gate,
+        "_sandbox_path": _sandbox_path,
+        "build_system_prompt": build_system_prompt,
+        "estimate_tokens": estimate_tokens,
+        "ALLOWLIST_PREFIX": ALLOWLIST_PREFIX,
+        "LAB_DIR": LAB_DIR,
+        "MAX_TURNS": MAX_TURNS,
+        "TOOL_RESULT_CHAR_LIMIT": TOOL_RESULT_CHAR_LIMIT,
+        "COMPACT_CHAR_BUDGET": COMPACT_CHAR_BUDGET,
+    }
+    try:
+        code = _validate_probe_ast(expr, ns.keys())
+        result = eval(code, {"__builtins__": {}}, ns)  # noqa: S307 经 AST 白名单校验的受限求值
+        text = repr(result)
+        if len(text) > _PROBE_MAX_REPR:
+            text = text[:_PROBE_MAX_REPR] + "…(truncated)"
+        return json.dumps({"ok": True, "repr": text}, ensure_ascii=False)
+    except Exception as e:
+        return json.dumps({"ok": False, "error": f"{type(e).__name__}: {e}"},
+                          ensure_ascii=False)
+
+
+def probe_full(name, args_json, mode):
+    """【web 增补】权限门沙盘：只过门 + 过沙箱安检，不真正执行。
+    展示两层防线的分工：权限门匹配"工具名+参数"，沙箱拦"路径越界"。"""
+    try:
+        args = json.loads(args_json)
+        if not isinstance(args, dict):
+            raise ValueError("参数 JSON 必须是对象")
+    except (ValueError, TypeError) as e:
+        return json.dumps({
+            "gate_ok": False,
+            "gate_reason": f"参数 JSON 无效: {e}",
+            "mode": mode,
+            "name": name,
+            "args": {},
+            "sandbox": "（参数解析失败，未进入执行层）",
+        }, ensure_ascii=False)
+    safe_mode = mode if mode in VALID_MODES else "default"
+    ok, reason = permission_gate(name, args, safe_mode)
+    result = {"gate_ok": ok, "gate_reason": reason, "mode": safe_mode,
+              "name": name, "args": args}
+    if ok and name in ("list_dir", "read_file", "write_file"):
+        try:
+            real = _sandbox_path(args.get("path", "."))
+            result["sandbox"] = f"✅ 路径在沙箱内: {real}"
+        except PermissionError as e:
+            result["sandbox"] = f"⛔ 执行层沙箱拦截: {e}"
+    elif not ok:
+        result["sandbox"] = "（没过权限门，轮不到执行层）"
+    else:
+        result["sandbox"] = "（bash 由模拟 shell 执行；allow 只代表门放行，不代表命令存在）"
+    return json.dumps(result, ensure_ascii=False)
+
+
+def dump_prompt():
+    """【web 增补】把本次运行真正发出去的系统提示词 + 工具描述原样导出。"""
+    return json.dumps({
+        "version": HARNESS_WEB_VERSION,
+        "system_prompt": build_system_prompt(),
+        "tools": [{"name": n, "description": t["description"],
+                   "params": TOOL_PARAMS[n]} for n, t in TOOLS.items()],
+    }, ensure_ascii=False)
+
+
+def dump_messages():
+    """【web 增补】导出最近一次运行的完整消息历史（含每条的 token 粗估）。"""
+    out = [
+        {"role": m["role"],
+         "name": m.get("name", ""),
+         "tokens": estimate_tokens(m["content"]),
+         "content": m["content"]}
+        for m in _RUNTIME.last_messages
+    ]
+    return json.dumps({"version": HARNESS_WEB_VERSION, "messages": out},
+                      ensure_ascii=False)
+
+
+def main():
+    """本地直跑入口：python harness_web.py [剧本名]，等价原版 Mock 模式。"""
+    if hasattr(sys.stdout, "reconfigure"):   # Windows 控制台防 GBK 报错
+        sys.stdout.reconfigure(encoding="utf-8")
+    name = sys.argv[1] if len(sys.argv) > 1 else "full"
+    print(f"—— harness_web.py {HARNESS_WEB_VERSION} · 本地模式（无 EMITTER，事件退化为打印）——")
+    run_scenario(name)
+
+
+if __name__ == "__main__":
+    main()
+#__END_HARNESS_WEB_PY__</script>
+
+<script>
+(() => {
+"use strict";
+/* ============================================================
+   config.js —— 前端静态常量与教学映射表
+   ============================================================ */
+
+const PYODIDE_VERSION = "0.26.4";
+
+const CDNS = Object.freeze([
+  {
+    js: `https://cdn.jsdelivr.net/pyodide/v${PYODIDE_VERSION}/full/pyodide.js`,
+    idx: `https://cdn.jsdelivr.net/pyodide/v${PYODIDE_VERSION}/full/`,
+  },
+  {
+    js: `https://unpkg.com/pyodide@${PYODIDE_VERSION}/pyodide.js`,
+    idx: `https://unpkg.com/pyodide@${PYODIDE_VERSION}/`,
+  },
+]);
+
+const PYODIDE_TIMEOUT_MS = 120000;
+
+const EVENT_DELAYS = Object.freeze({
+  scenario: 650,
+  turn: 140,
+  thought: 950,
+  tool_call: 520,
+  permission: 480,
+  tool_result: 620,
+  compact: 760,
+  watermark: 80,
+  done: 600,
+  boundary: 600,
+  jserror: 60,
+});
+
+const STEP_MAP = Object.freeze({
+  thought: "model",
+  tool_call: "exec",
+  permission: "gate",
+  tool_result: "fill",
+  compact: "fuse",
+  watermark: "fuse",
+  boundary: "fuse",
+  done: "stop",
+  scenario: "assemble",
+  turn: "decide",
+});
+
+const ROLE_LABELS = Object.freeze({
+  system: "系统提示词",
+  user: "用户任务",
+  assistant: "模型的话",
+  tool: "工具结果",
+});
+
+const VALID_ROLES = new Set(["system", "user", "assistant", "tool"]);
+
+const TOOL_CHECKLIST = Object.freeze([
+  "① 一条职责一句话 + 立刻写「不做什么」",
+  "② NEVER 清单来自事故（说不出事故就删）",
+  "③ 失败信息自带出路（报错文案里写「怎么办」）",
+  "④ 正反例夹逼：When to Use + When NOT to Use",
+  "⑤ 规则写在被需要的地方（跨工具约定各写一份）",
+  "⑥ 好/坏示例标签内嵌",
+  "⑦ 持久性副作用单独立 NEVER",
+]);
+
+const MARK_TOKEN_RE = /(\[已压缩\]|\[权限拒绝\]|\[harness裁剪\]|\[错误\])/g;
+
+const MARK_CLASSES = Object.freeze({
+  "[已压缩]": "mark-compact",
+  "[权限拒绝]": "mark-deny",
+  "[harness裁剪]": "mark-trunc",
+  "[错误]": "mark-err",
+});
+
+const MAX_PROBE_CARDS = 10;
+
+/* ============================================================
+   dom.js —— 安全 DOM 构建与高亮工具（零 innerHTML 拼接）
+   ============================================================ */
+
+const $ = (selector) => document.querySelector(selector);
+const $$ = (selector) => Array.from(document.querySelectorAll(selector));
+
+function el(tag, attrs, ...children) {
+  const node = document.createElement(tag);
+  if (attrs) {
+    for (const [key, val] of Object.entries(attrs)) {
+      if (val === null || val === undefined || val === false) continue;
+      if (key === "className") node.className = val;
+      else if (key === "text") node.textContent = String(val);
+      else if (key === "style" && typeof val === "object") Object.assign(node.style, val);
+      else if (val === true) node.setAttribute(key, "");
+      else node.setAttribute(key, String(val));
+    }
+  }
+  for (const child of children) {
+    if (child === null || child === undefined || child === false) continue;
+    if (typeof child === "string" || typeof child === "number") {
+      node.appendChild(document.createTextNode(String(child)));
+    } else {
+      node.appendChild(child);
+    }
+  }
+  return node;
+}
+
+function appendMarkedText(parent, rawText) {
+  const text = String(rawText ?? "");
+  const parts = text.split(MARK_TOKEN_RE);
+  for (const part of parts) {
+    if (!part) continue;
+    const cls = MARK_CLASSES[part];
+    if (cls) {
+      parent.appendChild(el("span", { className: cls, text: part }));
+    } else {
+      parent.appendChild(document.createTextNode(part));
+    }
+  }
+  return parent;
+}
+
+function setStatus(mode, text) {
+  const chips = [$("#kernel-chip"), $("#kernel-chip2"), $("#kernel-chip-inline")];
+  for (const chip of chips) {
+    if (!chip) continue;
+    chip.className = `chip ${mode}`;
+    chip.textContent = text;
+  }
+}
+
+/* ============================================================
+   store.js —— 集中式前端状态容器（杜绝全局散落与跨剧本泄漏）
+   ============================================================ */
+
+const store = {
+  api: {},
+  busy: false,
+  buffer: [],
+  speed: 1,
+  lastRunName: null,
+  inspectorCache: null,
+  stats: {
+    turn: 0,
+    call: 0,
+    deny: 0,
+    compact: 0,
+    trunc: 0,
+  },
+  player: {
+    evs: [],
+    watermarks: [],
+    shown: 0,
+    session: 0,
+    animating: false,
+    rafId: null,
+    resolvePlayback: null,
+  },
+};
+
+function resetStatsModel() {
+  store.stats.turn = 0;
+  store.stats.call = 0;
+  store.stats.deny = 0;
+  store.stats.compact = 0;
+  store.stats.trunc = 0;
+}
+
+function setPlayerEvents(events) {
+  store.player.evs = events;
+  store.player.watermarks = [];
+  for (let i = 0; i < events.length; i++) {
+    const ev = events[i];
+    if (ev.kind === "watermark") {
+      store.player.watermarks.push({
+        idx: i,
+        tokens: ev.tokens,
+        budget: ev.budget,
+      });
+    }
+  }
+}
+
+/* ============================================================
+   kernel.js —— Pyodide 内核加载、内嵌源码提取与断网降级
+   ============================================================ */
+
+const PY_BEGIN_MARKER = "#__BEGIN_HARNESS_WEB_PY__";
+const PY_END_MARKER = "#__END_HARNESS_WEB_PY__";
+
+function extractEmbeddedPython() {
+  const tag = $("#harness-src");
+  if (!tag) return "";
+  const raw = tag.textContent || "";
+  const start = raw.indexOf(PY_BEGIN_MARKER);
+  const end = raw.lastIndexOf(PY_END_MARKER);
+  if (start === -1 || end === -1 || end <= start) return raw.trim();
+  return raw.slice(start + PY_BEGIN_MARKER.length, end).trim();
+}
+
+function withTimeout(promise, ms) {
+  let timerId = null;
+  const timeoutPromise = new Promise((_, reject) => {
+    timerId = setTimeout(() => reject(new Error(`timeout ${ms}ms`)), ms);
+  });
+  return Promise.race([promise, timeoutPromise]).finally(() => {
+    if (timerId !== null) clearTimeout(timerId);
+  });
+}
+
+function loadScript(src) {
+  return new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = src;
+    script.onload = resolve;
+    script.onerror = () => reject(new Error(`script load fail: ${src}`));
+    document.head.appendChild(script);
+  });
+}
+
+function populateSourcePreview(src) {
+  const pre = $("#src-pre");
+  const linesEl = $("#src-lines");
+  if (pre && src) pre.textContent = src;
+  if (linesEl && src) {
+    linesEl.textContent = `约 ${src.split("\n").length} 行`;
+  }
+}
+
+async function boot() {
+  let py = null;
+  let lastErr = null;
+  for (const cdn of CDNS) {
+    try {
+      if (typeof loadPyodide === "undefined") await loadScript(cdn.js);
+      setStatus("loading", "下载 Python 运行时…");
+      py = await withTimeout(loadPyodide({ indexURL: cdn.idx }), PYODIDE_TIMEOUT_MS);
+      break;
+    } catch (e) {
+      lastErr = e;
+      console.warn("[classroom] CDN 失败:", cdn.js, e);
+    }
+  }
+  if (!py) {
+    degrade("Pyodide 加载失败：" + ((lastErr && lastErr.message) || "网络不可达"));
+    return;
+  }
+  try {
+    setStatus("loading", "初始化 harness…");
+    const src = extractEmbeddedPython();
+    await py.runPythonAsync(src);
+    py.globals.get("set_emitter")((payload) => {
+      store.buffer.push(JSON.parse(payload));
+    });
+    store.api.run = py.globals.get("run_scenario");
+    store.api.custom = py.globals.get("run_custom");
+    store.api.evalf = py.globals.get("eval_probe");
+    store.api.probe = py.globals.get("probe_full");
+    store.api.prompt = py.globals.get("dump_prompt");
+    store.api.messages = py.globals.get("dump_messages");
+    store.api.reset = py.globals.get("reset_lab");
+    const ver = py.globals.get("HARNESS_WEB_VERSION");
+    populateSourcePreview(src);
+    setStatus("ready", `内核就绪 · harness_web ${ver}`);
+    $$(".btn-script,.btn-probe,[data-action],#btn-direct,.chips button").forEach((btn) => {
+      btn.disabled = false;
+    });
+    playerUI();
+    store.api.reset(false); // 预播种沙箱，透视/探针随时可用
+  } catch (e) {
+    console.error(e);
+    degrade("Python 初始化失败：" + (e.message || e));
+  }
+}
+
+function degrade(msg) {
+  console.warn("[classroom] 降级：", msg);
+  setStatus("fail", "内核离线 · 降级模式");
+  $$(".degrade-note").forEach((note) => {
+    note.style.display = "block";
+  });
+  const pre = $("#src-pre");
+  if (pre && pre.textContent.startsWith("（")) {
+    populateSourcePreview(extractEmbeddedPython());
+  }
+  appendEventNode({
+    kind: "jserror",
+    text: `内核离线，进入降级模式：${msg}（实验区已显示本机运行命令；正文与口播稿不受影响）`,
+  });
+}
+
+/* ============================================================
+   renderer.js —— 事件流安全渲染、统计栏、水位条、曲线与图联动
+   ============================================================ */
+
+function getStreamEl() {
+  return $("#stream");
+}
+
+function clearStream() {
+  const stream = getStreamEl();
+  if (stream) stream.replaceChildren();
+}
+
+function buildEventNode(ev) {
+  const kind = ev.kind;
+  if (kind === "turn") {
+    return el("div", { className: "ev-turn", text: `── 第 ${ev.turn} 轮 ──` });
+  }
+  if (kind === "thought") {
+    const node = el("div", { className: "ev ev-thought" }, el("span", { className: "tag", text: "模型说" }));
+    return appendMarkedText(node, ev.text);
+  }
+  if (kind === "tool_call") {
+    return el(
+      "div",
+      { className: "ev ev-tool_call" },
+      el("span", { className: "tag", text: "工具调用" }),
+      el("b", { text: ev.name }),
+      `( ${ev.args} )`
+    );
+  }
+  if (kind === "permission") {
+    const allow = ev.verdict === "allow";
+    const node = el(
+      "div",
+      { className: `ev ${allow ? "ev-allow" : "ev-deny"}` },
+      el("span", { className: "tag", text: allow ? "✅ 放行" : "🚫 拦截" })
+    );
+    return appendMarkedText(node, ev.reason);
+  }
+  if (kind === "tool_result") {
+    const node = el("div", { className: "ev ev-tool_result" }, el("span", { className: "tag", text: "结果" }));
+    appendMarkedText(node, ev.preview);
+    if (ev.truncated) {
+      node.appendChild(document.createTextNode(" "));
+      node.appendChild(el("span", { className: "mark-trunc", text: "⚠被裁剪" }));
+    }
+    return node;
+  }
+  if (kind === "compact") {
+    return el(
+      "div",
+      { className: "ev ev-compact" },
+      el("span", { className: "tag", text: "微压缩" }),
+      `一条旧工具结果（${ev.tokens} tok）→ `,
+      el("span", { className: "mark-compact", text: "[已压缩]" }),
+      " 占位符（可再生信息先丢）"
+    );
+  }
+  if (kind === "watermark") {
+    return el(
+      "div",
+      { className: "ev ev-watermark" },
+      el("span", { className: "tag", text: "水位" }),
+      `~${ev.tokens} tok / 预算 ${ev.budget}`
+    );
+  }
+  if (kind === "done") {
+    const node = el(
+      "div",
+      { className: "ev ev-done" },
+      el("span", { className: "tag", text: "✔ 收工" }),
+      `模型不再要工具（第 ${ev.turn} 轮）：`,
+      el("br")
+    );
+    return appendMarkedText(node, ev.text);
+  }
+  if (kind === "boundary") {
+    return el(
+      "div",
+      { className: "ev ev-boundary" },
+      el("span", { className: "tag", text: "⛔ 硬边界" }),
+      `达到 MAX_TURNS=${ev.max_turns}，强制停止——②号护栏存在的意义`
+    );
+  }
+  if (kind === "scenario") {
+    return el(
+      "div",
+      { className: "ev ev-scenario" },
+      el("span", { className: "tag", text: "▶ 剧本" }),
+      el("b", { text: ev.name }),
+      `　mode=${ev.mode} · MAX_TURNS=${ev.max_turns} · 裁剪=${ev.limit}字符 · 压缩预算=${ev.budget}`
+    );
+  }
+  if (kind === "jserror") {
+    const node = el("div", { className: "ev ev-jserror" }, el("span", { className: "tag", text: "⚠" }));
+    return appendMarkedText(node, ev.text);
+  }
+  return el("div", { className: "ev", text: JSON.stringify(ev) });
+}
+
+function appendEventNode(ev) {
+  const stream = getStreamEl();
+  if (!stream) return;
+  const empty = stream.querySelector(".stream-empty");
+  if (empty) empty.remove();
+  stream.appendChild(buildEventNode(ev));
+  if (ev.kind === "watermark") {
+    setWatermark(ev.tokens, ev.budget);
+  }
+  stream.scrollTop = stream.scrollHeight;
+}
+
+function setWatermark(tokens, budget) {
+  const pct = budget > 0 ? Math.min(100, Math.round((tokens / budget) * 100)) : 0;
+  const fill = $("#wm-fill");
+  const text = $("#wm-text");
+  if (fill) {
+    fill.style.width = `${pct}%`;
+    fill.style.backgroundColor = pct < 50 ? "#5bb56d" : (pct < 90 ? "#d9a45a" : "#ff7a70");
+  }
+  if (text) {
+    text.textContent = `水位 ~${tokens} tok / ${budget}（${pct}%）`;
+  }
+}
+
+function flushStatsDOM() {
+  const map = [
+    ["st-turn", store.stats.turn],
+    ["st-call", store.stats.call],
+    ["st-deny", store.stats.deny],
+    ["st-compact", store.stats.compact],
+    ["st-trunc", store.stats.trunc],
+  ];
+  for (const [id, val] of map) {
+    const node = $("#" + id);
+    if (node) node.textContent = String(val);
+  }
+}
+
+function resetStats() {
+  resetStatsModel();
+  flushStatsDOM();
+  const fill = $("#wm-fill");
+  const text = $("#wm-text");
+  if (fill) {
+    fill.style.width = "0%";
+    fill.style.backgroundColor = "#5bb56d";
+  }
+  if (text) text.textContent = "水位 ~0 tok";
+}
+
+function applyStats(ev) {
+  if (ev.kind === "turn") store.stats.turn = ev.turn;
+  else if (ev.kind === "tool_call") store.stats.call += 1;
+  else if (ev.kind === "permission" && ev.verdict === "deny") store.stats.deny += 1;
+  else if (ev.kind === "compact") store.stats.compact += 1;
+  else if (ev.kind === "tool_result" && ev.truncated) store.stats.trunc += 1;
+}
+
+function renderSpark() {
+  const line = $("#wm-line");
+  const cap = $("#spark-cap");
+  if (!line || !cap) return;
+  const allWm = store.player.watermarks;
+  const shownCount = store.player.shown;
+  const visible = [];
+  for (let i = 0; i < allWm.length; i++) {
+    if (allWm[i].idx < shownCount) visible.push(allWm[i]);
+    else break;
+  }
+  if (!visible.length) {
+    line.setAttribute("points", "");
+    cap.textContent = "水位曲线（虚线 = 预算线，随回放/拖动同步）";
+    return;
+  }
+  const totalPoints = allWm.length;
+  const pts = visible.map((wm, k) => {
+    const x = totalPoints <= 1 ? 0 : (k / (totalPoints - 1)) * 100;
+    const ratio = wm.budget > 0 ? Math.min(1.15, wm.tokens / wm.budget) : 0;
+    const y = 30 - ratio * 24; // 虚线（预算线）固定在 y=6
+    return `${x.toFixed(1)},${y.toFixed(1)}`;
+  }).join(" ");
+  line.setAttribute("points", pts);
+  cap.textContent = `水位曲线 · 预算 ${visible[visible.length - 1].budget} tok（虚线 = 预算线）`;
+}
+
+function syncDiagram(ev) {
+  $$(".step-active").forEach((node) => node.classList.remove("step-active"));
+  if (!ev) return;
+  const step = STEP_MAP[ev.kind];
+  if (!step) return;
+  const node = $(`#ch1 [data-step="${step}"]`);
+  if (node) node.classList.add("step-active");
+}
+
+/* ============================================================
+   player.js —— rAF 时钟回放引擎（真实异步 Promise + 实时变速 + 批处理拖动）
+   ============================================================ */
+
+function stopPlayback(completed = false) {
+  if (store.player.rafId !== null) {
+    cancelAnimationFrame(store.player.rafId);
+    store.player.rafId = null;
+  }
+  store.player.session += 1;
+  store.player.animating = false;
+  const resolve = store.player.resolvePlayback;
+  store.player.resolvePlayback = null;
+  if (resolve) resolve({ completed });
+}
+
+function playerUI() {
+  const total = store.player.evs.length;
+  const has = total > 0;
+  const playBtn = $("#pb-play");
+  if (playBtn) {
+    playBtn.disabled = !has;
+    playBtn.textContent = store.player.animating ? "⏸" : "▶";
+    playBtn.setAttribute("aria-label", store.player.animating ? "暂停" : "播放");
+  }
+  const scrubDisabled = !has || store.busy;
+  ["pb-start", "pb-prev", "pb-next", "pb-end"].forEach((id) => {
+    const btn = $("#" + id);
+    if (btn) btn.disabled = scrubDisabled;
+  });
+  const scrub = $("#scrub");
+  if (scrub) {
+    scrub.disabled = scrubDisabled;
+    scrub.max = String(total);
+    scrub.value = String(store.player.shown);
+  }
+  const speedSel = $("#pb-speed");
+  if (speedSel) speedSel.disabled = !has;
+  const expMd = $("#btn-export-md");
+  const expJson = $("#btn-export-json");
+  if (expMd) expMd.disabled = !has;
+  if (expJson) expJson.disabled = !has;
+  const timeEl = $("#p-time");
+  if (timeEl) timeEl.textContent = `${store.player.shown}/${total}`;
+}
+
+function showEvent(index) {
+  const ev = store.player.evs[index];
+  if (!ev) return;
+  appendEventNode(ev);
+  applyStats(ev);
+  flushStatsDOM();
+  store.player.shown = index + 1;
+  const scrub = $("#scrub");
+  if (scrub) scrub.value = String(store.player.shown);
+  const timeEl = $("#p-time");
+  if (timeEl) timeEl.textContent = `${store.player.shown}/${store.player.evs.length}`;
+  syncDiagram(ev);
+  renderSpark();
+}
+
+function animateFrom(start) {
+  /* 回放引擎 v3（架构重构版）：rAF 时钟驱动 + 真实 Promise 生命周期 + 实时变速。
+     不用任何定时器——页面被遮挡/节流时 rAF 停转、动画暂停；
+     切回前台时按流逝时间 dt * store.speed 自动追赶，且播中改倍速即时生效。 */
+  stopPlayback(false);
+  const evs = store.player.evs;
+  if (start >= evs.length) {
+    playerUI();
+    return Promise.resolve({ completed: true });
+  }
+
+  // 预计算原始基准时间线（不锁定倍速，帧循环内按实时 store.speed 推进虚拟时钟）
+  const timeline = new Array(evs.length);
+  let acc = 0;
+  for (let i = 0; i < evs.length; i++) {
+    timeline[i] = acc;
+    acc += EVENT_DELAYS[evs[i].kind] || 200;
+  }
+  const base = timeline[start];
+  const sid = store.player.session;
+
+  return new Promise((resolve) => {
+    store.player.animating = true;
+    store.player.resolvePlayback = resolve;
+    playerUI();
+
+    let cursor = start;
+    let lastNow = performance.now();
+    let virtualElapsed = 0;
+
+    const step = (now) => {
+      if (sid !== store.player.session) return;
+      const dt = Math.max(0, now - lastNow);
+      lastNow = now;
+      virtualElapsed += dt * store.speed;
+
+      while (cursor < evs.length && timeline[cursor] - base <= virtualElapsed) {
+        showEvent(cursor++);
+      }
+      if (cursor < evs.length) {
+        store.player.rafId = requestAnimationFrame(step);
+      } else {
+        store.player.rafId = null;
+        store.player.animating = false;
+        store.player.resolvePlayback = null;
+        playerUI();
+        resolve({ completed: true });
+      }
+    };
+
+    store.player.rafId = requestAnimationFrame(step);
+  });
+}
+
+function scrubTo(targetCount) {
+  const evs = store.player.evs;
+  const n = Math.max(0, Math.min(targetCount, evs.length));
+  stopPlayback(false);
+  resetStatsModel();
+
+  const stream = getStreamEl();
+  const frag = document.createDocumentFragment();
+  let lastWm = null;
+  for (let i = 0; i < n; i++) {
+    const ev = evs[i];
+    frag.appendChild(buildEventNode(ev));
+    applyStats(ev);
+    if (ev.kind === "watermark") lastWm = ev;
+  }
+
+  if (stream) {
+    stream.replaceChildren(frag);
+    stream.scrollTop = stream.scrollHeight;
+  }
+  flushStatsDOM();
+  if (lastWm) {
+    setWatermark(lastWm.tokens, lastWm.budget);
+  } else {
+    const fill = $("#wm-fill");
+    const text = $("#wm-text");
+    if (fill) {
+      fill.style.width = "0%";
+      fill.style.backgroundColor = "#5bb56d";
+    }
+    if (text) text.textContent = "水位 ~0 tok";
+  }
+
+  store.player.shown = n;
+  syncDiagram(n > 0 ? evs[n - 1] : null);
+  renderSpark();
+  playerUI();
+}
+
+async function runWith(invoke, opts) {
+  if (store.busy || !store.api.run) return;
+  store.busy = true;
+  document.body.classList.add("busy");
+  let completed = false;
+  try {
+    stopPlayback(false);
+    openInspector(false);
+    setPlayerEvents([]);
+    store.player.shown = 0;
+    store.inspectorCache = null;
+    store.lastRunName = (opts && opts.name) || null;
+    store.buffer.length = 0;
+    resetStats();
+    clearStream();
+    syncDiagram(null);
+    renderSpark();
+    playerUI();
+
+    try {
+      invoke();
+    } catch (e) {
+      appendEventNode({ kind: "jserror", text: "Python 执行出错：" + (e.message || e) });
+    }
+
+    setPlayerEvents(store.buffer.slice());
+    playerUI();
+    const result = await animateFrom(0);
+    completed = Boolean(result && result.completed);
+  } finally {
+    store.busy = false;
+    document.body.classList.remove("busy");
+    playerUI();
+  }
+
+  if (completed && opts && opts.openInspector) {
+    openInspector(true);
+  }
+}
+
+/* ============================================================
+   panels.js —— 消息历史透视、权限门沙盘、API 直调与提示词面板
+   ============================================================ */
+
+function prependProbeCard(card) {
+  const box = $("#probe-out");
+  if (!box) return;
+  box.prepend(card);
+  while (box.children.length > MAX_PROBE_CARDS) {
+    box.lastChild.remove();
+  }
+}
+
+function openInspector(open) {
+  const panel = $("#inspector");
+  if (!panel) return;
+  panel.hidden = !open;
+  if (open) {
+    renderInspector();
+    panel.scrollTop = 0;
+  }
+}
+
+function renderInspector() {
+  const panel = $("#inspector");
+  if (!panel || !store.api.messages) return;
+
+  let data = store.inspectorCache;
+  if (!data) {
+    try {
+      data = JSON.parse(store.api.messages());
+      store.inspectorCache = data;
+    } catch (e) {
+      console.warn("[classroom] dump_messages 失败:", e);
+      return;
+    }
+  }
+
+  const messages = Array.isArray(data.messages) ? data.messages : [];
+  if (!messages.length) {
+    panel.replaceChildren(
+      el("div", {
+        className: "ins-empty",
+        text: "还没有运行记录——先点一个剧本按钮，跑完再来透视。",
+      })
+    );
+    return;
+  }
+
+  const total = messages.reduce((sum, m) => sum + (Number(m.tokens) || 0), 0);
+  const frag = document.createDocumentFragment();
+
+  frag.appendChild(
+    el(
+      "h4",
+      null,
+      `最近一次运行的消息历史（${messages.length} 条 · 共 ~${total} tok）`,
+      el("br"),
+      el("span", {
+        className: "fw-normal",
+        text: "注意 role=tool 的消息——工具结果就是伪装成这个角色回填的",
+      })
+    )
+  );
+
+  // 上下文构成条（借鉴 trace UI 的 span 级 token 计量）
+  const byRole = {};
+  for (const m of messages) {
+    const role = VALID_ROLES.has(m.role) ? m.role : "tool";
+    byRole[role] = (byRole[role] || 0) + (Number(m.tokens) || 0);
+  }
+  const entries = Object.entries(byRole).filter(([, tokens]) => tokens > 0);
+  const legendNode = el("div", { className: "comp-legend" }, "上下文构成（可视化「上下文是预算」）: ");
+  const barNode = el("div", { className: "comp-bar" });
+  for (const [role, tokens] of entries) {
+    const label = ROLE_LABELS[role] || role;
+    const pct = total > 0 ? (tokens / total) * 100 : 0;
+    legendNode.appendChild(
+      el("span", null, el("i", { className: `cb-${role}` }), `${label} ~${tokens} tok`)
+    );
+    barNode.appendChild(
+      el("div", {
+        className: `cb-${role}`,
+        style: { width: `${pct.toFixed(1)}%` },
+        title: `${label} ~${tokens} tok`,
+        text: pct > 8 ? `${Math.round(pct)}%` : "",
+      })
+    );
+  }
+  frag.appendChild(legendNode);
+  frag.appendChild(barNode);
+
+  for (const m of messages) {
+    const role = VALID_ROLES.has(m.role) ? m.role : "tool";
+    const roleLabel = m.name ? `${role}·${m.name}` : role;
+    const snippet = String(m.content || "").slice(0, 46).replace(/\n/g, " ") + "…";
+    const bodyNode = el("div", { className: "ins-body" });
+    appendMarkedText(bodyNode, m.content);
+    frag.appendChild(
+      el(
+        "details",
+        { className: "ins-msg" },
+        el(
+          "summary",
+          null,
+          el("span", { className: `role role-${role}`, text: roleLabel }),
+          el("span", { className: "ins-meta", text: `~${m.tokens} tok` }),
+          el("span", { className: "ins-meta", text: snippet })
+        ),
+        bodyNode
+      )
+    );
+  }
+
+  panel.replaceChildren(frag);
+}
+
+function currentGateMode() {
+  const checked = $('input[name="gatemode"]:checked');
+  return checked ? checked.value : "auto";
+}
+
+function runProbe(spec) {
+  if (!store.api.probe) return;
+  const match = spec.match(/^(\w+)(\{.*\})$/);
+  if (!match) return;
+  let out;
+  try {
+    out = JSON.parse(store.api.probe(match[1], match[2], currentGateMode()));
+  } catch (e) {
+    console.warn("[classroom] probe_full 失败:", e);
+    return;
+  }
+
+  const gateLine = el(
+    "div",
+    null,
+    "权限门：",
+    el("span", {
+      className: out.gate_ok ? "g-ok" : "g-deny",
+      text: out.gate_ok ? "✅ 放行" : "🚫 拦截",
+    }),
+    " "
+  );
+  appendMarkedText(gateLine, out.gate_reason);
+
+  const sandboxLine = el("div", { className: "sandbox" }, "执行层：");
+  appendMarkedText(sandboxLine, out.sandbox);
+
+  const card = el(
+    "div",
+    { className: "probe-card" },
+    el("div", {
+      className: "call",
+      text: `${out.name}( ${JSON.stringify(out.args)} )　mode=${out.mode}`,
+    }),
+    gateLine,
+    sandboxLine
+  );
+  prependProbeCard(card);
+}
+
+function runDirect() {
+  const input = $("#direct-expr");
+  const expr = input ? input.value.trim() : "";
+  if (!expr || !store.api.evalf) return;
+  let out;
+  try {
+    out = JSON.parse(store.api.evalf(expr));
+  } catch (e) {
+    out = { ok: false, error: String((e && e.message) || e) };
+  }
+
+  const card = el(
+    "div",
+    { className: "probe-card" },
+    el("div", { className: "call", text: `>>> ${expr}` }),
+    el(
+      "div",
+      null,
+      el("span", { className: out.ok ? "g-ok" : "g-deny", text: out.ok ? "=" : "✕" }),
+      " ",
+      out.ok ? out.repr : out.error
+    )
+  );
+  prependProbeCard(card);
+}
+
+function showPrompt() {
+  if (!store.api.prompt) return;
+  const out = $("#prompt-out");
+  if (!out) return;
+  const data = JSON.parse(store.api.prompt());
+  const body = el("div", { className: "pre-wrap mt-sm" });
+  appendMarkedText(body, data.system_prompt);
+  const card = el(
+    "details",
+    { className: "probe-card", open: true },
+    el("summary", {
+      className: "summary-toggle",
+      text: "系统提示词（build_system_prompt 的真实返回值）",
+    }),
+    body
+  );
+  out.replaceChildren(card);
+  out.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+function showToolSheet() {
+  if (!store.api.prompt) return;
+  const out = $("#prompt-out");
+  if (!out) return;
+  const data = JSON.parse(store.api.prompt());
+  const frag = document.createDocumentFragment();
+
+  for (const tool of data.tools) {
+    const desc = el("div", { className: "mt-xs" });
+    appendMarkedText(desc, tool.description);
+    frag.appendChild(
+      el(
+        "details",
+        { className: "probe-card", open: true },
+        el(
+          "summary",
+          { className: "summary-toggle" },
+          `${tool.name}　`,
+          el("span", {
+            className: "fw-normal note-muted",
+            text: `参数: ${tool.params.join(", ")}`,
+          })
+        ),
+        desc
+      )
+    );
+  }
+
+  const checklistCard = el(
+    "div",
+    { className: "probe-card" },
+    el("b", { text: "07b 篇 · 工具描述七条公式（逐条对照上面的描述打分）" })
+  );
+  for (const item of TOOL_CHECKLIST) {
+    checklistCard.appendChild(el("br"));
+    checklistCard.appendChild(document.createTextNode(item));
+  }
+  checklistCard.appendChild(el("br"));
+  checklistCard.appendChild(
+    el("span", {
+      className: "note-muted",
+      text: "这套描述很短——正因为它短，才更容易看出「哪句话是给模型的引导，哪句话是给 harness 的校验」。",
+    })
+  );
+  frag.appendChild(checklistCard);
+
+  out.replaceChildren(frag);
+  out.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+/* ============================================================
+   export.js —— Trace 导出（Markdown 讲稿素材 / 原始 JSON）
+   ============================================================ */
+
+function downloadFile(name, text, mime) {
+  const blob = new Blob([text], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const link = el("a", { href: url, download: name });
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function formatTraceMarkdown(events, runName) {
+  const lines = [
+    `# harness trace · ${runName || "run"}`,
+    "",
+    `> 导出于 ${new Date().toLocaleString()} · ${events.length} 个事件 · 内核 harness_web`,
+    "",
+  ];
+  for (const ev of events) {
+    switch (ev.kind) {
+      case "scenario":
+        lines.push(`**▶ 剧本 ${ev.name}**（mode=${ev.mode} · MAX_TURNS=${ev.max_turns} · 裁剪=${ev.limit} 字符 · 压缩预算=${ev.budget}）`, "");
+        break;
+      case "turn":
+        lines.push("", `## 第 ${ev.turn} 轮`, "");
+        break;
+      case "thought":
+        lines.push(`- **模型说**: ${ev.text}`);
+        break;
+      case "tool_call":
+        lines.push(`- **工具调用**: \`${ev.name}(${ev.args})\``);
+        break;
+      case "permission":
+        lines.push(`- **权限门 ${ev.verdict === "allow" ? "✅ 放行" : "🚫 拦截"}**: ${ev.reason}`);
+        break;
+      case "tool_result":
+        lines.push(`- **结果**: ${ev.preview}${ev.truncated ? "（⚠被裁剪）" : ""}`);
+        break;
+      case "compact":
+        lines.push(`- **微压缩**: 一条旧工具结果（${ev.tokens} tok）→ [已压缩] 占位符`);
+        break;
+      case "watermark":
+        lines.push(`  （水位 ~${ev.tokens} tok / ${ev.budget}）`);
+        break;
+      case "done":
+        lines.push("", `**✔ 收工（第 ${ev.turn} 轮，模型不再要工具）**: ${ev.text}`);
+        break;
+      case "boundary":
+        lines.push("", `**⛔ 硬边界：达到 MAX_TURNS=${ev.max_turns}，强制停止**`);
+        break;
+      case "jserror":
+        lines.push("", `> ⚠ ${ev.text}`);
+        break;
+      default:
+        break;
+    }
+  }
+  return lines.join("\n") + "\n";
+}
+
+function exportTrace(asJson) {
+  if (!store.player.evs.length) return;
+  const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
+  if (asJson) {
+    downloadFile(`harness-trace-${stamp}.json`, JSON.stringify(store.player.evs, null, 2), "application/json");
+    return;
+  }
+  const md = formatTraceMarkdown(store.player.evs, store.lastRunName);
+  downloadFile(`harness-trace-${stamp}.md`, md, "text/markdown");
+}
+
+/* ============================================================
+   main.js —— 路由导航、统一重置、无障碍快捷键与启动入口
+   ============================================================ */
+
+const copyTimers = new WeakMap();
+const INTERACTIVE_TAGS = new Set(["INPUT", "SELECT", "TEXTAREA", "BUTTON", "SUMMARY", "A"]);
+
+function navTo(id, updateHash = true) {
+  const target = document.getElementById(id);
+  if (!target || !target.classList.contains("chapter")) return;
+  $$(".chapter").forEach((sec) => sec.classList.toggle("active", sec.id === id));
+  $$("nav a[data-nav]").forEach((link) => {
+    const active = link.getAttribute("href") === `#${id}`;
+    link.classList.toggle("active", active);
+    if (active) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  });
+  const content = $("#content");
+  if (content) content.scrollTop = 0;
+  if (updateHash && location.hash !== `#${id}`) {
+    location.hash = id;
+  }
+}
+
+function initNavigation() {
+  $$("nav a[data-nav]").forEach((link) => {
+    link.addEventListener("click", (e) => {
+      e.preventDefault();
+      navTo(link.getAttribute("href").slice(1));
+    });
+  });
+  window.addEventListener("hashchange", () => {
+    const id = location.hash.slice(1);
+    if (id) navTo(id, false);
+  });
+  const initialId = location.hash.slice(1);
+  if (initialId && document.getElementById(initialId)) {
+    navTo(initialId, false);
+  }
+}
+
+function clearStreamView() {
+  stopPlayback(false);
+  clearStream();
+  resetStats();
+  store.player.shown = 0;
+  syncDiagram(null);
+  renderSpark();
+  playerUI();
+}
+
+function resetSandbox() {
+  if (!store.api.reset) return;
+  stopPlayback(false);
+  store.api.reset(false);
+  setPlayerEvents([]);
+  store.player.shown = 0;
+  store.lastRunName = null;
+  store.inspectorCache = null;
+  openInspector(false);
+  clearStream();
+  resetStats();
+  syncDiagram(null);
+  renderSpark();
+  playerUI();
+
+  appendEventNode({
+    kind: "scenario",
+    name: "沙箱已重置",
+    mode: "—",
+    max_turns: "—",
+    limit: "—",
+    budget: "—",
+  });
+  const stream = getStreamEl();
+  if (stream) {
+    stream.prepend(
+      el("div", {
+        className: "stream-empty",
+        text: "沙箱已重新播种：notes.md / todo.md / deploy.log（report.md 已移除）",
+      })
+    );
+  }
+}
+
+function flashCopyButton(btn, label) {
+  const prev = copyTimers.get(btn);
+  if (prev) clearTimeout(prev);
+  btn.textContent = label;
+  const tid = setTimeout(() => {
+    btn.textContent = "复制脚本";
+    copyTimers.delete(btn);
+  }, 1600);
+  copyTimers.set(btn, tid);
+}
+
+function bindEvents() {
+  // 剧本按钮
+  $$(".btn-script").forEach((btn) => {
+    if (!btn.dataset.scenario) return;
+    btn.addEventListener("click", () => {
+      runWith(() => store.api.run(btn.dataset.scenario), {
+        openInspector: Boolean(btn.dataset.openInspector),
+        name: btn.dataset.scenario,
+      });
+    });
+  });
+
+  // 自由配比台
+  const customBtn = $("#btn-custom");
+  if (customBtn) {
+    customBtn.addEventListener("click", () => {
+      runWith(
+        () => store.api.custom(
+          $("#knob-mode").value,
+          Number($("#knob-turns").value),
+          Number($("#knob-limit").value),
+          Number($("#knob-budget").value)
+        ),
+        { name: "custom" }
+      );
+    });
+  }
+  [
+    ["#knob-turns", "#knob-turns-v"],
+    ["#knob-limit", "#knob-limit-v"],
+    ["#knob-budget", "#knob-budget-v"],
+  ].forEach(([inputSel, outSel]) => {
+    const input = $(inputSel);
+    const out = $(outSel);
+    if (input && out) {
+      input.addEventListener("input", (e) => {
+        out.textContent = e.target.value;
+      });
+    }
+  });
+
+  // 步进播放器控件
+  $("#pb-play").addEventListener("click", () => {
+    if (!store.player.evs.length) return;
+    if (store.player.animating) {
+      stopPlayback(false);
+      playerUI();
+    } else {
+      if (store.player.shown >= store.player.evs.length) scrubTo(0);
+      animateFrom(store.player.shown);
+    }
+  });
+  $("#pb-start").addEventListener("click", () => scrubTo(0));
+  $("#pb-prev").addEventListener("click", () => scrubTo(store.player.shown - 1));
+  $("#pb-next").addEventListener("click", () => scrubTo(store.player.shown + 1));
+  $("#pb-end").addEventListener("click", () => scrubTo(store.player.evs.length));
+  $("#scrub").addEventListener("input", (e) => scrubTo(Number(e.target.value)));
+  $("#pb-speed").addEventListener("change", (e) => {
+    const nextSpeed = Number(e.target.value);
+    if (nextSpeed > 0) store.speed = nextSpeed;
+  });
+
+  // 权限门沙盘 & API 直调
+  $("#btn-direct").addEventListener("click", runDirect);
+  $("#direct-expr").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") runDirect();
+  });
+  $$(".chips button").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const input = $("#direct-expr");
+      if (input) input.value = btn.dataset.expr || "";
+      runDirect();
+    });
+  });
+  $$(".btn-probe").forEach((btn) => {
+    btn.addEventListener("click", () => runProbe(btn.dataset.probe || ""));
+  });
+
+  // 提示词 / 工具描述体检表
+  $$("[data-action]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (btn.dataset.action === "prompt") showPrompt();
+      else if (btn.dataset.action === "toolsheet") showToolSheet();
+    });
+  });
+
+  // 右侧工具栏
+  $("#btn-inspector").addEventListener("click", () => {
+    const panel = $("#inspector");
+    if (!panel) return;
+    if (!panel.hidden) {
+      openInspector(false);
+      return;
+    }
+    if (!store.player.evs.length) {
+      panel.hidden = false;
+      panel.replaceChildren(
+        el("div", {
+          className: "ins-empty",
+          text: "还没有运行记录——先点一个剧本按钮，跑完再来透视。",
+        })
+      );
+      return;
+    }
+    openInspector(true);
+  });
+  $("#btn-clear").addEventListener("click", clearStreamView);
+  $("#btn-reset").addEventListener("click", resetSandbox);
+  $("#btn-export-md").addEventListener("click", () => exportTrace(false));
+  $("#btn-export-json").addEventListener("click", () => exportTrace(true));
+
+  // 窄屏抽屉切换
+  const drawerToggle = $("#drawer-toggle");
+  if (drawerToggle) {
+    drawerToggle.addEventListener("click", () => {
+      const lab = $("#lab");
+      if (!lab) return;
+      const isOpen = lab.classList.toggle("open");
+      drawerToggle.setAttribute("aria-expanded", String(isOpen));
+    });
+  }
+
+  // 口播脚本一键复制（防连点定时器叠加 + 失败反馈）
+  $$(".btn-copy").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const vo = btn.parentElement && btn.parentElement.querySelector(".vo");
+      if (!vo) return;
+      const text = vo.textContent || "";
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard
+          .writeText(text)
+          .then(() => flashCopyButton(btn, "已复制 ✓"))
+          .catch(() => flashCopyButton(btn, "复制失败"));
+      } else {
+        const ta = el("textarea", { text });
+        document.body.appendChild(ta);
+        ta.select();
+        let ok = false;
+        try {
+          ok = document.execCommand("copy");
+        } catch (e) {
+          ok = false;
+        }
+        ta.remove();
+        flashCopyButton(btn, ok ? "已复制 ✓" : "复制失败");
+      }
+    });
+  });
+
+  // 键盘快捷键（空格播放/暂停，←→ 逐帧；严格避开输入控件、链接、折叠头与组合键）
+  document.addEventListener("keydown", (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const target = e.target;
+    if (
+      target &&
+      (INTERACTIVE_TAGS.has(target.tagName) || target.isContentEditable)
+    ) {
+      return;
+    }
+    if (!store.player.evs.length) return;
+    if (e.code === "Space") {
+      e.preventDefault();
+      $("#pb-play").click();
+    } else if (e.key === "ArrowLeft" && !store.busy) {
+      e.preventDefault();
+      scrubTo(store.player.shown - 1);
+    } else if (e.key === "ArrowRight" && !store.busy) {
+      e.preventDefault();
+      scrubTo(store.player.shown + 1);
+    }
+  });
+}
+
+document.body.classList.remove("busy");
+initNavigation();
+bindEvents();
+boot();
+})();
+</script>
+</body>
+</html>
